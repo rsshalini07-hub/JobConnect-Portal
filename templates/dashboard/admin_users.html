@@ -1,0 +1,892 @@
+{% extends "base.html" %}
+
+{% block title %}User Management | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.user-management {
+    max-width: 1300px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+/* HERO */
+.users-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #172554, #3155d9, #7655e8);
+    color: white;
+    margin-bottom: 26px;
+    box-shadow: 0 12px 30px rgba(49,85,217,.13);
+}
+
+.users-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 35px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -65px;
+    top: -115px;
+    pointer-events: none;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.15);
+    border-radius: 25px;
+    color: #e0e7ff;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.users-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0 0 10px;
+    font-weight: 800;
+}
+
+.users-hero p {
+    color: #e0e7ff;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 650px;
+}
+
+/* STATISTICS */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 27px;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 16px;
+    padding: 21px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+    transition: .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 23px rgba(30,50,100,.08);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.stat-label {
+    color: #8490a5;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    font-size: 17px;
+}
+
+.total-icon {
+    color: #4338ca;
+    background: #eef2ff;
+}
+
+.candidate-icon {
+    color: #087b58;
+    background: #e9fbf3;
+}
+
+.recruiter-icon {
+    color: #9333ea;
+    background: #f3e8ff;
+}
+
+.active-icon {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.inactive-icon {
+    color: #dc2626;
+    background: #fee2e2;
+}
+
+.stat-number {
+    color: #263b7e;
+    font-size: 30px;
+    font-weight: 850;
+    margin-top: 13px;
+}
+
+/* SECTION */
+.section-heading {
+    margin: 33px 0 18px;
+}
+
+.section-heading h2 {
+    color: #263b7e;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.section-heading p {
+    color: #8994a8;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* FILTER PANEL */
+.filter-panel {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 16px;
+    padding: 21px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.035);
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr auto;
+    gap: 13px;
+    align-items: end;
+}
+
+.filter-field {
+    min-width: 0;
+}
+
+.filter-field label {
+    display: block;
+    color: #526078;
+    font-size: 11px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #e1e6f0;
+    border-radius: 9px;
+    background: #fafbff;
+    color: #34446e;
+    font-size: 12px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    border-color: #6575e8;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(101,117,232,.09);
+}
+
+.filter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.filter-btn {
+    height: 44px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(110deg, #3155d9, #7655e8);
+    color: white;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.clear-btn {
+    background: #f1f3f9;
+    color: #526078;
+    border: 1px solid #e5e9f2;
+}
+
+/* TABLE */
+.table-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 17px;
+    padding: 22px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 19px;
+}
+
+.table-heading h3 {
+    color: #263b7e;
+    font-size: 17px;
+    margin: 0;
+}
+
+.user-count {
+    background: #eef2ff;
+    color: #4338ca;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+.users-table th {
+    background: #f2f5ff;
+    color: #354b91;
+    padding: 15px 13px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    white-space: nowrap;
+}
+
+.users-table td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #edf0f6;
+    color: #596780;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.users-table tbody tr:hover {
+    background: #fafbff;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 170px;
+}
+
+.user-avatar {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+    color: #4338ca;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.user-name {
+    color: #293e7d;
+    font-weight: 750;
+    font-size: 12px;
+}
+
+.user-username {
+    color: #929db0;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.role-badge,
+.status-badge,
+.protected-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.role-candidate {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.role-recruiter {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.role-admin {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-inactive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.protected-badge {
+    background: #fff7e6;
+    color: #a16207;
+}
+
+/* ACTIONS */
+.action-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
+}
+
+.view-btn {
+    background: #eef2ff;
+    color: #4338ca !important;
+    border-color: #dce4ff;
+}
+
+.view-btn:hover {
+    background: #4338ca;
+    color: white !important;
+}
+
+.activate-btn {
+    background: #e9fbf3;
+    color: #087b58;
+    border-color: #c6f0df;
+}
+
+.deactivate-btn {
+    background: #fff1f1;
+    color: #c52d4d;
+    border-color: #ffd9de;
+}
+
+.toggle-form {
+    margin: 0;
+}
+
+/* EMPTY STATE */
+.empty-state {
+    text-align: center;
+    padding: 45px 20px;
+    color: #8994a8;
+}
+
+.empty-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    border-radius: 19px;
+    background: #eef2ff;
+    color: #6676df;
+    font-size: 25px;
+}
+
+.empty-state h3 {
+    color: #34446e;
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+.empty-state p {
+    font-size: 12px;
+    margin: 0;
+}
+
+/* PAGINATION */
+.pagination-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+}
+
+.page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: white;
+    color: #4054a3;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.page-link.active {
+    background: #3155d9;
+    color: white;
+    border-color: #3155d9;
+}
+
+.page-link.disabled {
+    color: #a5adbd;
+    background: #f8fafc;
+    pointer-events: none;
+}
+
+.pagination-info {
+    width: 100%;
+    text-align: center;
+    color: #8994a8;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* BACK */
+.back-area {
+    text-align: center;
+    margin-top: 28px;
+}
+
+.back-btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 9px;
+    background: #263b7e;
+    color: white !important;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* RESPONSIVE */
+@media(max-width: 1000px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .user-management {
+        padding: 12px;
+    }
+
+    .users-hero {
+        padding: 27px 21px;
+    }
+
+    .users-hero h1 {
+        font-size: 24px;
+    }
+
+    .stats-grid,
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .table-card,
+    .filter-panel {
+        padding: 15px;
+    }
+
+    .filter-actions {
+        width: 100%;
+    }
+
+    .filter-btn {
+        flex: 1;
+    }
+}
+</style>
+
+<div class="user-management">
+
+    <!-- HERO -->
+    <section class="users-hero">
+        <span class="hero-label">JOBCONNECT · ADMIN CONTROL CENTER</span>
+        <h1>User Management</h1>
+        <p>
+            Monitor registered users, review account information
+            and manage candidate and recruiter accounts.
+        </p>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Users</span>
+                <div class="stat-icon total-icon">👥</div>
+            </div>
+            <div class="stat-number">{{ total_users|default:0 }}</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Candidates</span>
+                <div class="stat-icon candidate-icon">🎓</div>
+            </div>
+            <div class="stat-number">{{ candidate_count|default:0 }}</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Recruiters</span>
+                <div class="stat-icon recruiter-icon">🏢</div>
+            </div>
+            <div class="stat-number">{{ recruiter_count|default:0 }}</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Active Users</span>
+                <div class="stat-icon active-icon">✓</div>
+            </div>
+            <div class="stat-number">{{ active_count|default:0 }}</div>
+        </div>
+
+    </section>
+
+    <!-- USER MANAGEMENT -->
+    <div class="section-heading">
+        <h2>Manage Registered Users</h2>
+        <p>Search, filter and review JobConnect user accounts.</p>
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <section class="filter-panel">
+
+        <form method="GET">
+            <div class="filter-grid">
+
+                <div class="filter-field">
+                    <label for="user-search">Search Users</label>
+                    <input
+                        type="text"
+                        id="user-search"
+                        name="search"
+                        value="{{ search|default:'' }}"
+                        placeholder="Username, name or email..."
+                    >
+                </div>
+
+                <div class="filter-field">
+                    <label for="role-filter">User Role</label>
+                    <select id="role-filter" name="role">
+                        <option value="">All Roles</option>
+                        <option value="candidate" {% if role_filter == "candidate" %}selected{% endif %}>Candidate</option>
+                        <option value="recruiter" {% if role_filter == "recruiter" %}selected{% endif %}>Recruiter</option>
+                        <option value="admin" {% if role_filter == "admin" %}selected{% endif %}>Admin</option>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="status-filter">Account Status</label>
+                    <select id="status-filter" name="status">
+                        <option value="">All Status</option>
+                        <option value="active" {% if status_filter == "active" %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if status_filter == "inactive" %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="filter-btn">Search</button>
+                    <a href="{% url 'dashboard:admin_users' %}" class="filter-btn clear-btn">Reset</a>
+                </div>
+
+            </div>
+        </form>
+
+    </section>
+
+    <!-- USERS TABLE -->
+    <section class="table-card">
+
+        <div class="table-heading">
+            <h3>Registered User Accounts</h3>
+            <span class="user-count">
+              {% if page_obj %}
+    {{ page_obj.paginator.count }}
+{% else %}
+    {{ users|length }}
+{% endif %}
+Users Found
+            </span>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Joined Date</th>
+                        <th>Last Login</th>
+                        <th>Status</th>
+                        <th>Account Type</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in users %}
+
+                        <tr>
+
+                            <td>
+                                <div class="user-info">
+                                    <div class="user-avatar">
+                                        {{ item.username|first|upper }}
+                                    </div>
+
+                                    <div>
+                                        <div class="user-name">
+                                            {{ item.get_full_name|default:item.username }}
+                                        </div>
+                                        <div class="user-username">
+                                            @{{ item.username }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>{{ item.email|default:"Not provided" }}</td>
+
+                            <td>
+                                {% if item.profile %}
+                                    {% if item.profile.role == "candidate" %}
+                                        <span class="role-badge role-candidate">Candidate</span>
+                                    {% elif item.profile.role == "recruiter" %}
+                                        <span class="role-badge role-recruiter">Recruiter</span>
+                                    {% else %}
+                                        <span class="role-badge role-admin">{{ item.profile.get_role_display }}</span>
+                                    {% endif %}
+                                {% elif item.is_superuser or item.is_staff %}
+                                    <span class="role-badge role-admin">Admin</span>
+                                {% else %}
+                                    <span class="role-badge">Not Assigned</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.date_joined|date:"d M Y" }}</td>
+
+                            <td>
+                                {% if item.last_login %}
+                                    {{ item.last_login|date:"d M Y" }}
+                                {% else %}
+                                    <span>Never</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item.is_active %}
+                                    <span class="status-badge status-active">Active</span>
+                                {% else %}
+                                    <span class="status-badge status-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item.is_superuser or item.is_staff %}
+                                    <span class="protected-badge">Protected Account</span>
+                                {% else %}
+                                    <span class="status-badge status-active">Regular User</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="action-group">
+
+                                    <a
+                                        href="{% url 'dashboard:admin_user_detail' item.id %}"
+                                        class="action-btn view-btn"
+                                    >
+                                        View Details
+                                    </a>
+
+                                    {% if not item.is_superuser and not item.is_staff and item != request.user %}
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'dashboard:toggle_user_status' item.id %}"
+                                            class="toggle-form"
+                                            onsubmit="return confirm('Are you sure you want to change this user account status?');"
+                                        >
+                                            {% csrf_token %}
+
+                                            {% if item.is_active %}
+                                                <button type="submit" class="action-btn deactivate-btn">
+                                                    Deactivate
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" class="action-btn activate-btn">
+                                                    Activate
+                                                </button>
+                                            {% endif %}
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <div class="empty-icon">👥</div>
+                                    <h3>No Users Found</h3>
+                                    <p>Try changing your search keyword or filters.</p>
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <!-- PAGINATION -->
+        {% if page_obj.paginator.num_pages > 1 %}
+
+            <nav class="pagination-area" aria-label="User pagination">
+
+                {% if page_obj.has_previous %}
+                    <a
+                        class="page-link"
+                        href="?search={{ search|urlencode }}&role={{ role_filter|urlencode }}&status={{ status_filter|urlencode }}&page={{ page_obj.previous_page_number }}"
+                    >
+                        Previous
+                    </a>
+                {% else %}
+                    <span class="page-link disabled">Previous</span>
+                {% endif %}
+
+                {% for page_number in page_obj.paginator.page_range %}
+
+                    {% if page_number == page_obj.number %}
+
+                        <span class="page-link active">{{ page_number }}</span>
+
+                    {% elif page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}
+
+                        <a
+                            class="page-link"
+                            href="?search={{ search|urlencode }}&role={{ role_filter|urlencode }}&status={{ status_filter|urlencode }}&page={{ page_number }}"
+                        >
+                            {{ page_number }}
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a
+                        class="page-link"
+                        href="?search={{ search|urlencode }}&role={{ role_filter|urlencode }}&status={{ status_filter|urlencode }}&page={{ page_obj.next_page_number }}"
+                    >
+                        Next
+                    </a>
+                {% else %}
+                    <span class="page-link disabled">Next</span>
+                {% endif %}
+
+                <div class="pagination-info">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </div>
+
+            </nav>
+
+        {% endif %}
+
+    </section>
+
+    <!-- BACK BUTTON -->
+    <div class="back-area">
+        <a href="{% url 'dashboard:admin_dashboard' %}" class="back-btn">
+            ← Back to Admin Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

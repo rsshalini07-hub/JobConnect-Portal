@@ -1,0 +1,692 @@
+{% extends "base.html" %}
+
+{% block title %}Find Jobs | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.jobs-page {
+    max-width: 1250px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+.jobs-hero {
+    background: linear-gradient(120deg, #172554, #3155d9, #7863df);
+    color: white;
+    padding: 40px;
+    border-radius: 22px;
+    margin-bottom: 28px;
+}
+
+.jobs-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 12px 0;
+}
+
+.jobs-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.16);
+    border-radius: 25px;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.search-panel,
+.job-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 17px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+}
+
+.section-title {
+    color: #263b7e;
+    font-size: 21px;
+    margin: 0 0 8px;
+}
+
+.section-subtitle {
+    color: #8994a8;
+    font-size: 13px;
+    margin: 0 0 24px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.filter-field {
+    min-width: 0;
+}
+
+.filter-field label {
+    display: block;
+    color: #526078;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #e1e6f0;
+    border-radius: 9px;
+    background: #fafbff;
+    color: #34446e;
+    font-size: 13px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    border-color: #6575e8;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(101,117,232,.10);
+}
+
+.salary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+.search-btn,
+.clear-btn,
+.view-btn,
+.save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 19px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: .2s;
+}
+
+.search-btn {
+    background: linear-gradient(110deg, #3155d9, #7863df);
+    color: white;
+}
+
+.search-btn:hover,
+.view-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(49,85,217,.2);
+}
+
+.clear-btn {
+    background: #f1f3f9;
+    color: #526078;
+}
+
+.clear-btn:hover {
+    background: #e5e9f3;
+}
+
+.results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 34px 0 20px;
+}
+
+.results-heading h2 {
+    color: #263b7e;
+    font-size: 22px;
+    margin: 0 0 7px;
+}
+
+.results-count {
+    background: #eef2ff;
+    color: #4054b2;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.job-card {
+    transition: .2s;
+}
+
+.job-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(30,50,100,.08);
+}
+
+.job-category {
+    display: inline-block;
+    background: #eef2ff;
+    color: #4c51bf;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+    margin-bottom: 12px;
+}
+
+.job-card h3 {
+    color: #263b7e;
+    font-size: 20px;
+    margin: 0 0 9px;
+}
+
+.company-name {
+    color: #748099;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.job-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 17px 0;
+}
+
+.meta-item {
+    background: #f6f7fc;
+    color: #66728b;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.salary {
+    color: #16804a;
+    font-size: 15px;
+    font-weight: 800;
+    margin: 15px 0;
+}
+
+.job-description {
+    color: #77839a;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 12px 0 18px;
+}
+
+.job-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding-top: 17px;
+    border-top: 1px solid #edf0f6;
+}
+
+.job-actions form {
+    margin: 0;
+}
+
+.view-btn {
+    background: #3155d9;
+    color: white;
+}
+
+.save-btn {
+    background: #e9fbf3;
+    color: #087b58;
+}
+
+.save-btn:hover {
+    background: #d2f5e5;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 45px 20px;
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 17px;
+}
+
+.empty-state h3 {
+    color: #34446e;
+    margin-bottom: 9px;
+}
+
+.empty-state p {
+    color: #8994a8;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 28px;
+}
+
+.pagination a,
+.pagination span {
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: white;
+    border: 1px solid #e5e9f2;
+    color: #4054a3;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.pagination .current {
+    background: #3155d9;
+    color: white;
+    border-color: #3155d9;
+}
+
+@media(max-width: 850px) {
+    .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 550px) {
+    .jobs-page {
+        padding: 12px;
+    }
+
+    .jobs-hero {
+        padding: 27px 21px;
+    }
+
+    .jobs-hero h1 {
+        font-size: 24px;
+    }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-panel,
+    .job-card {
+        padding: 18px;
+    }
+
+    .filter-actions {
+        flex-direction: column;
+    }
+
+    .search-btn,
+    .clear-btn {
+        width: 100%;
+    }
+
+    .job-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .job-actions form,
+    .job-actions .view-btn,
+    .job-actions .save-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="jobs-page">
+
+    <!-- HERO SECTION -->
+    <section class="jobs-hero">
+
+        <span class="hero-label">
+            JOBCONNECT · CAREER OPPORTUNITIES
+        </span>
+
+        <h1>Find Your Dream Job</h1>
+
+        <p>
+            Discover opportunities, connect with companies
+            and take the next step in your career.
+        </p>
+
+    </section>
+
+    <!-- ADVANCED JOB SEARCH -->
+    <section class="search-panel">
+
+        <h2 class="section-title">Advanced Job Search</h2>
+
+        <p class="section-subtitle">
+            Use filters to find opportunities that match your profile.
+        </p>
+
+        <form method="GET" action="{% url 'jobs:job_list' %}">
+
+            <div class="filter-grid">
+
+                <div class="filter-field">
+                    <label for="search">Keyword</label>
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        placeholder="Job title, skills or company"
+                        value="{{ request.GET.search|default:'' }}"
+                    >
+                </div>
+
+                <div class="filter-field">
+                    <label for="location">Location</label>
+                    <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        placeholder="Enter city"
+                        value="{{ request.GET.location|default:'' }}"
+                    >
+                </div>
+
+                <div class="filter-field">
+                    <label for="category">Job Category</label>
+                    <select id="category" name="category">
+
+                        <option value="">All Categories</option>
+
+                        {% for value, label in categories %}
+                            <option
+                                value="{{ value }}"
+                                {% if request.GET.category == value %}selected{% endif %}
+                            >
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="experience">Experience Level</label>
+                    <select id="experience" name="experience">
+
+                        <option value="">All Experience</option>
+
+                        {% for value, label in experiences %}
+                            <option
+                                value="{{ value }}"
+                                {% if request.GET.experience == value %}selected{% endif %}
+                            >
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="job_type">Employment Type</label>
+                    <select id="job_type" name="job_type">
+
+                        <option value="">All Job Types</option>
+
+                        {% for value, label in job_types %}
+                            <option
+                                value="{{ value }}"
+                                {% if request.GET.job_type == value %}selected{% endif %}
+                            >
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label>Monthly Salary Range (₹)</label>
+
+                    <div class="salary-grid">
+
+                        <input
+                            type="number"
+                            name="salary_min"
+                            min="0"
+                            placeholder="Minimum"
+                            aria-label="Minimum monthly salary"
+                            value="{{ request.GET.salary_min|default:'' }}"
+                        >
+
+                        <input
+                            type="number"
+                            name="salary_max"
+                            min="0"
+                            placeholder="Maximum"
+                            aria-label="Maximum monthly salary"
+                            value="{{ request.GET.salary_max|default:'' }}"
+                        >
+
+                    </div>
+                </div>
+
+                <div class="filter-field">
+                    <label for="sort">Sort By</label>
+
+                    <select id="sort" name="sort">
+
+                        <option value="latest"
+                            {% if selected_sort == "latest" %}selected{% endif %}>
+                            Latest Jobs
+                        </option>
+
+                        <option value="oldest"
+                            {% if selected_sort == "oldest" %}selected{% endif %}>
+                            Oldest Jobs
+                        </option>
+
+                        <option value="salary_low"
+                            {% if selected_sort == "salary_low" %}selected{% endif %}>
+                            Salary: Low to High
+                        </option>
+
+                        <option value="salary_high"
+                            {% if selected_sort == "salary_high" %}selected{% endif %}>
+                            Salary: High to Low
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+
+                <button type="submit" class="search-btn">
+                    Search Jobs
+                </button>
+
+                <a href="{% url 'jobs:job_list' %}" class="clear-btn">
+                    Clear All Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- RESULTS HEADING -->
+    <div class="results-heading">
+
+        <div>
+            <h2>Available Opportunities</h2>
+
+            <p class="section-subtitle">
+                Explore jobs that match your search preferences.
+            </p>
+        </div>
+
+        <span class="results-count">
+            {{ total_jobs }} Jobs Found
+        </span>
+
+    </div>
+
+    <!-- JOB LIST -->
+    {% for job in jobs %}
+
+        <article class="job-card">
+
+            <span class="job-category">
+                {{ job.get_category_display|default:job.category }}
+            </span>
+
+            <h3>{{ job.title }}</h3>
+
+            <div class="company-name">
+                {{ job.company_name }}
+            </div>
+
+            <div class="job-meta">
+
+                <span class="meta-item">
+                    {{ job.location }}
+                </span>
+
+                <span class="meta-item">
+                    {{ job.get_job_type_display|default:job.job_type }}
+                </span>
+
+                <span class="meta-item">
+                    {{ job.get_experience_display|default:job.experience }}
+                </span>
+
+            </div>
+
+            {% if job.salary %}
+                <div class="salary">
+                    ₹{{ job.salary }}
+                </div>
+            {% endif %}
+
+            <p class="job-description">
+                {{ job.description|truncatewords:30 }}
+            </p>
+
+            <div class="job-actions">
+
+                <a
+                    href="{% url 'jobs:job_detail' job.id %}"
+                    class="view-btn"
+                >
+                    View Details
+                </a>
+
+                {% if user.is_authenticated and user != job.recruiter %}
+
+                    {% if job.id in saved_job_ids %}
+
+                        <form
+                            method="POST"
+                            action="{% url 'jobs:unsave_job' job.id %}"
+                        >
+                            {% csrf_token %}
+
+                            <button type="submit" class="save-btn">
+                                Remove Saved
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <form
+                            method="POST"
+                            action="{% url 'jobs:save_job' job.id %}"
+                        >
+                            {% csrf_token %}
+
+                            <button type="submit" class="save-btn">
+                                Save Job
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="empty-state">
+
+            <h3>No Matching Jobs Found</h3>
+
+            <p>
+                Try changing your keyword or filters
+                to discover more opportunities.
+            </p>
+
+            <a href="{% url 'jobs:job_list' %}" class="view-btn">
+                View All Jobs
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+    <!-- PAGINATION -->
+    {% if page_obj.has_other_pages %}
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+                <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            <span class="current">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+                    Next
+                </a>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

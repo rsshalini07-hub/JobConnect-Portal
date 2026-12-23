@@ -1,0 +1,442 @@
+{% extends "base.html" %}
+
+{% block title %}Job Offer Details | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+    .offer-detail-section {
+        min-height: 75vh;
+        padding: 50px 20px;
+        background: #f4f7ff;
+    }
+
+    .offer-detail-container {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .offer-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .offer-header .eyebrow {
+        color: #6546c7;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .offer-header h1 {
+        color: #253b80;
+        font-size: 32px;
+        margin: 10px 0;
+    }
+
+    .offer-header p {
+        color: #64748b;
+    }
+
+    .offer-card {
+        background: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(37, 59, 128, 0.09);
+    }
+
+    .offer-card-header {
+        padding: 30px;
+        background: linear-gradient(135deg, #253b80, #6546c7);
+        color: white;
+    }
+
+    .offer-card-header .offer-label {
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        opacity: 0.85;
+        font-weight: 700;
+    }
+
+    .offer-card-header h2 {
+        font-size: 28px;
+        margin: 12px 0 8px;
+    }
+
+    .offer-card-header p {
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .offer-card-body {
+        padding: 30px;
+    }
+
+    .offer-status-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        padding-bottom: 22px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .offer-status-row h3 {
+        color: #253b80;
+        margin: 0;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 8px 17px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-accepted {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-withdrawn,
+    .status-expired {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .offer-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .info-item {
+        padding: 18px;
+        background: #f8faff;
+        border: 1px solid #e5eaf5;
+        border-radius: 12px;
+    }
+
+    .info-item span {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 9px;
+    }
+
+    .info-item strong {
+        color: #253b80;
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .salary-value {
+        color: #15803d !important;
+        font-size: 21px !important;
+    }
+
+    .offer-message {
+        margin-top: 28px;
+        padding: 23px;
+        background: #f8faff;
+        border-left: 4px solid #6546c7;
+        border-radius: 10px;
+    }
+
+    .offer-message h3 {
+        color: #253b80;
+        margin-bottom: 12px;
+    }
+
+    .offer-message p {
+        color: #475569;
+        line-height: 1.8;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .response-section {
+        margin-top: 28px;
+        padding: 23px;
+        background: #f0f5ff;
+        border-radius: 12px;
+    }
+
+    .response-section h3 {
+        color: #253b80;
+        margin-bottom: 10px;
+    }
+
+    .response-section p {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 18px;
+    }
+
+    .response-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .response-actions form {
+        margin: 0;
+    }
+
+    .offer-btn {
+        display: inline-block;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .accept-btn {
+        background: #15803d;
+    }
+
+    .reject-btn {
+        background: #dc2626;
+    }
+
+    .offer-btn:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 25px;
+        color: #3155d9;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .back-link:hover {
+        color: #6546c7;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .offer-detail-section {
+            padding: 30px 15px;
+        }
+
+        .offer-header h1 {
+            font-size: 26px;
+        }
+
+        .offer-card-header,
+        .offer-card-body {
+            padding: 22px;
+        }
+
+        .offer-card-header h2 {
+            font-size: 23px;
+        }
+
+        .offer-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .response-actions {
+            flex-direction: column;
+        }
+
+        .response-actions form,
+        .offer-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<section class="offer-detail-section">
+
+    <div class="offer-detail-container">
+
+        <div class="offer-header">
+            <span class="eyebrow">JOB CONNECT · RECRUITMENT</span>
+            <h1>Job Offer Details</h1>
+            <p>Review the employment offer and its important information.</p>
+        </div>
+
+        <div class="offer-card">
+
+            <div class="offer-card-header">
+                <span class="offer-label">EMPLOYMENT OFFER</span>
+
+                <h2>{{ offer.application.job.title }}</h2>
+
+                <p>
+                    <i class="fa-solid fa-building"></i>
+                    {{ offer.application.job.company_name }}
+                </p>
+            </div>
+
+            <div class="offer-card-body">
+
+                <div class="offer-status-row">
+                    <h3>Offer Information</h3>
+
+                    <span class="status-badge
+                        {% if offer.status == 'Pending' %}
+                            status-pending
+                        {% elif offer.status == 'Accepted' %}
+                            status-accepted
+                        {% elif offer.status == 'Rejected' %}
+                            status-rejected
+                        {% elif offer.status == 'Withdrawn' %}
+                            status-withdrawn
+                        {% elif offer.status == 'Expired' %}
+                            status-expired
+                        {% endif %}">
+                        {{ offer.status }}
+                    </span>
+                </div>
+
+                <div class="offer-info-grid">
+
+                    <div class="info-item">
+                        <span>Candidate</span>
+                        <strong>
+                            {{ offer.application.candidate.get_full_name|default:offer.application.candidate.username }}
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Company</span>
+                        <strong>{{ offer.application.job.company_name }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Offered Salary</span>
+                        <strong class="salary-value">
+                            ₹{{ offer.offered_salary }}
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Joining Date</span>
+                        <strong>{{ offer.joining_date|date:"d M Y" }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Offer Expiry</span>
+                        <strong>{{ offer.expiry_date|date:"d M Y" }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Application Status</span>
+                        <strong>{{ offer.application.status }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="offer-message">
+                    <h3>
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                        Offer Message
+                    </h3>
+
+                    <p>
+                        {{ offer.offer_message|default:"No additional message provided."|linebreaks }}
+                    </p>
+                </div>
+
+                {% if is_candidate and offer.status == "Pending" %}
+
+                    <div class="response-section">
+
+                        <h3>Respond to This Offer</h3>
+
+                        <p>
+                            Please review the offer details before accepting
+                            or rejecting this employment offer.
+                        </p>
+
+                        <div class="response-actions">
+
+                            <form method="POST"
+                                  action="{% url 'offers:respond' offer.id 'accept' %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="offer-btn accept-btn"
+                                        onclick="return confirm('Are you sure you want to accept this offer?')">
+
+                                    <i class="fa-solid fa-check"></i>
+                                    Accept Offer
+
+                                </button>
+
+                            </form>
+
+                            <form method="POST"
+                                  action="{% url 'offers:respond' offer.id 'reject' %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="offer-btn reject-btn"
+                                        onclick="return confirm('Are you sure you want to reject this offer?')">
+
+                                    <i class="fa-solid fa-xmark"></i>
+                                    Reject Offer
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div style="text-align:center;">
+
+            {% if is_candidate %}
+
+                <a href="{% url 'offers:candidate_list' %}" class="back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to My Offers
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'offers:recruiter_list' %}" class="back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Recruiter Offers
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

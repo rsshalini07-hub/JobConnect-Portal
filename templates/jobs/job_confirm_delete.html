@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete Job | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.delete-page {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 55px 20px;
+    background: linear-gradient(135deg, #f5f3ff, #eff6ff, #fff1f2);
+}
+
+.delete-card {
+    width: 100%;
+    max-width: 540px;
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 45px 40px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(31, 41, 55, 0.12);
+    border: 1px solid #f1f1f5;
+}
+
+.delete-icon {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 25px;
+    background: #fef2f2;
+    font-size: 38px;
+}
+
+.delete-card h2 {
+    color: #172554;
+    font-size: 29px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.delete-description {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.job-details {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 22px;
+    margin: 25px 0;
+}
+
+.job-details h3 {
+    color: #1e293b;
+    font-size: 20px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.job-details p {
+    color: #64748b;
+    margin: 0;
+    font-size: 14px;
+}
+
+.warning-box {
+    background: #fff7ed;
+    color: #9a3412;
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    margin-bottom: 27px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.delete-actions {
+    display: flex;
+    gap: 13px;
+    justify-content: center;
+}
+
+.delete-btn, .cancel-btn {
+    padding: 13px 24px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.delete-btn {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    border: none;
+    box-shadow: 0 6px 15px rgba(220, 38, 38, .2);
+}
+
+.delete-btn:hover {
+    background: #b91c1c;
+    transform: translateY(-2px);
+}
+
+.cancel-btn {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+}
+
+.cancel-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+@media(max-width: 480px) {
+    .delete-card {
+        padding: 32px 20px;
+    }
+
+    .delete-actions {
+        flex-direction: column;
+    }
+
+    .delete-btn, .cancel-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="delete-page">
+    <div class="delete-card">
+
+        <div class="delete-icon">🗑️</div>
+
+        <h2>Delete Job?</h2>
+
+        <p class="delete-description">
+            Are you sure you want to delete this job posting?
+            Please review the details before continuing.
+        </p>
+
+        <div class="job-details">
+            <h3>{{ job.title }}</h3>
+            <p>🏢 {{ job.company_name }}</p>
+        </div>
+
+        <div class="warning-box">
+            ⚠️ <strong>Warning:</strong> This action cannot be undone.
+            Once deleted, this job posting will be permanently removed.
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="delete-actions">
+                <button type="submit" class="delete-btn">
+                    🗑 Confirm Delete
+                </button>
+
+                <a href="{% url 'jobs:recruiter_jobs' %}" class="cancel-btn">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

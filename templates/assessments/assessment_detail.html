@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Instructions | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.exam-page {
+    max-width: 1120px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263451;
+}
+
+/* Hero */
+.exam-hero {
+    background: linear-gradient(120deg, #172b69, #3155d9, #7185f4);
+    padding: 38px;
+    border-radius: 22px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.exam-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 35px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -55px;
+    top: -95px;
+}
+
+.hero-tag {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.16);
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.exam-hero h1 {
+    font-size: 30px;
+    color: white;
+    margin: 0 0 12px;
+}
+
+.exam-hero p {
+    color: rgba(255,255,255,.85);
+    line-height: 1.7;
+    max-width: 650px;
+    margin: 0;
+}
+
+/* Summary */
+.exam-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 15px;
+    padding: 21px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+}
+
+.stat-card span {
+    color: #7b8499;
+    font-size: 13px;
+}
+
+.stat-card h2 {
+    color: #2948b5;
+    font-size: 24px;
+    margin: 10px 0 0;
+}
+
+/* Main layout */
+.exam-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 22px;
+    align-items: start;
+}
+
+.exam-panel {
+    background: white;
+    border: 1px solid #e7ebf4;
+    border-radius: 17px;
+    padding: 28px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.05);
+    margin-bottom: 22px;
+}
+
+.panel-heading {
+    border-bottom: 1px solid #edf0f6;
+    padding-bottom: 17px;
+    margin-bottom: 22px;
+}
+
+.panel-heading h2 {
+    margin: 0 0 7px;
+    font-size: 21px;
+    color: #263b7e;
+}
+
+.panel-heading p {
+    margin: 0;
+    color: #8490a5;
+    font-size: 13px;
+}
+
+/* Job information */
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f2f7;
+    font-size: 14px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row span {
+    color: #7b8499;
+}
+
+.info-row strong {
+    color: #34446d;
+    text-align: right;
+}
+
+/* Instructions */
+.instruction-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin: 19px 0;
+    line-height: 1.6;
+    color: #596780;
+    font-size: 14px;
+}
+
+.instruction-number {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf1ff;
+    color: #3155d9;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Rules */
+.rules-panel {
+    background: linear-gradient(145deg, #f2f5ff, #ffffff);
+    border: 1px solid #e2e9fc;
+    border-radius: 17px;
+    padding: 24px;
+}
+
+.rules-panel h3 {
+    margin: 0 0 18px;
+    color: #2948b5;
+    font-size: 18px;
+}
+
+.rule-item {
+    display: flex;
+    gap: 10px;
+    margin: 16px 0;
+    color: #65718a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.rule-check {
+    color: #1b9b58;
+    font-weight: bold;
+}
+
+/* Start */
+.start-panel {
+    background: white;
+    border: 1px solid #e7ebf4;
+    border-radius: 17px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.05);
+}
+
+.start-panel h3 {
+    margin: 0 0 9px;
+    color: #263b7e;
+}
+
+.start-panel p {
+    color: #7b8499;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.start-btn {
+    width: 100%;
+    background: linear-gradient(110deg, #3155d9, #6579ed);
+    color: white;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: .2s;
+}
+
+.start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(49,85,217,.25);
+}
+
+.secure-note {
+    text-align: center;
+    color: #8992a6;
+    font-size: 12px;
+    margin-top: 14px;
+}
+
+/* Responsive */
+@media(max-width: 850px) {
+    .exam-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .exam-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 520px) {
+    .exam-page {
+        padding: 12px;
+    }
+
+    .exam-hero {
+        padding: 25px;
+    }
+
+    .exam-hero h1 {
+        font-size: 23px;
+    }
+
+    .exam-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .exam-panel {
+        padding: 20px;
+    }
+
+    .info-row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .info-row strong {
+        text-align: left;
+    }
+}
+</style>
+
+<div class="exam-page">
+
+    <!-- HERO -->
+    <div class="exam-hero">
+
+        <span class="hero-tag">JOBConnect · ONLINE ASSESSMENT</span>
+
+        <h1>{{ assessment.title }}</h1>
+
+        <p>
+            Review the assessment details and examination guidelines
+            carefully before beginning your test. Give your best performance!
+        </p>
+
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="exam-stats">
+
+        <div class="stat-card">
+            <span>Duration</span>
+            <h2>{{ assessment.duration_minutes }} min</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Questions</span>
+            <h2>{{ assessment.questions.count }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Marks</span>
+            <h2>{{ assessment.total_marks }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Assessment Type</span>
+            <h2>MCQ</h2>
+        </div>
+
+    </div>
+
+    <div class="exam-layout">
+
+        <div>
+
+            <!-- JOB DETAILS -->
+            <div class="exam-panel">
+
+                <div class="panel-heading">
+                    <h2>Assessment Overview</h2>
+                    <p>Review the job and assessment information.</p>
+                </div>
+
+                <div class="info-row">
+                    <span>Assessment Name</span>
+                    <strong>{{ assessment.title }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Job Position</span>
+                    <strong>{{ assessment.job.title }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Company</span>
+                    <strong>{{ assessment.job.company_name }}</strong>
+                </div>
+
+                {% if assessment.description %}
+                    <div class="info-row">
+                        <span>Description</span>
+                        <strong>{{ assessment.description }}</strong>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <!-- INSTRUCTIONS -->
+            <div class="exam-panel">
+
+                <div class="panel-heading">
+                    <h2>Examination Instructions</h2>
+                    <p>Please read all instructions before starting.</p>
+                </div>
+
+                <div class="instruction-item">
+                    <span class="instruction-number">01</span>
+                    <span>Read every question carefully before selecting an answer.</span>
+                </div>
+
+                <div class="instruction-item">
+                    <span class="instruction-number">02</span>
+                    <span>Select only one answer for each question.</span>
+                </div>
+
+                <div class="instruction-item">
+                    <span class="instruction-number">03</span>
+                    <span>Each correct answer receives the marks assigned to that question.</span>
+                </div>
+
+                <div class="instruction-item">
+                    <span class="instruction-number">04</span>
+                    <span>Wrong or unanswered questions receive zero marks.</span>
+                </div>
+
+                <div class="instruction-item">
+                    <span class="instruction-number">05</span>
+                    <span>You can submit the assessment only once.</span>
+                </div>
+
+                <div class="instruction-item">
+                    <span class="instruction-number">06</span>
+                    <span>The assessment timer starts immediately after you begin the test.</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <aside>
+
+            <!-- RULES -->
+            <div class="rules-panel">
+
+                <h3>Important Guidelines</h3>
+
+                <div class="rule-item">
+                    <span class="rule-check">✓</span>
+                    <span>Ensure you have sufficient time to complete the assessment.</span>
+                </div>
+
+                <div class="rule-item">
+                    <span class="rule-check">✓</span>
+                    <span>Do not refresh or close the assessment page while taking the test.</span>
+                </div>
+
+                <div class="rule-item">
+                    <span class="rule-check">✓</span>
+                    <span>Submit your answers before the timer expires.</span>
+                </div>
+
+                <div class="rule-item">
+                    <span class="rule-check">✓</span>
+                    <span>Review your selected answers before final submission.</span>
+                </div>
+
+            </div>
+
+            <!-- START -->
+            <div class="start-panel" style="margin-top:22px;">
+
+                <h3>Ready to Begin?</h3>
+
+                <p>
+                    Once you start, the assessment timer will begin.
+                    Make sure you are ready before proceeding.
+                </p>
+
+                <form method="POST"
+                      action="{% url 'assessments:start_assessment' assessment.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="start-btn">
+                        Start Assessment &nbsp; →
+                    </button>
+
+                </form>
+
+                <div class="secure-note">
+                    🔒 Your assessment progress is securely recorded.
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,676 @@
+{% extends "base.html" %}
+
+{% block title %}User Details | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.user-detail-page {
+    max-width: 1200px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+.detail-hero {
+    background: linear-gradient(120deg, #172554, #3155d9, #7863df);
+    color: white;
+    padding: 35px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.detail-hero h1 {
+    color: white;
+    font-size: 28px;
+    margin: 10px 0;
+}
+
+.detail-hero p {
+    color: #e0e7ff;
+    font-size: 13px;
+    margin: 0;
+}
+
+.profile-card,
+.content-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 17px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.profile-avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #eef2ff;
+    color: #4338ca;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-heading {
+    flex: 1;
+    min-width: 180px;
+}
+
+.profile-heading h2 {
+    color: #263b7e;
+    font-size: 23px;
+    margin: 0 0 7px;
+}
+
+.profile-heading p {
+    color: #8490a5;
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.badge-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.badge-inactive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.badge-role {
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+}
+
+.stat-card span {
+    display: block;
+    color: #8490a5;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.stat-card h3 {
+    color: #3155d9;
+    font-size: 26px;
+    margin: 0;
+}
+
+.section-title {
+    color: #263b7e;
+    font-size: 19px;
+    margin: 0 0 20px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.info-box {
+    background: #f7f8fc;
+    border-radius: 10px;
+    padding: 15px;
+    min-width: 0;
+}
+
+.info-box span {
+    display: block;
+    color: #8994a8;
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.info-box strong {
+    color: #34446e;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+th {
+    background: #f2f5ff;
+    color: #354b91;
+    padding: 14px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid #edf0f6;
+    color: #596780;
+    font-size: 12px;
+}
+
+td strong {
+    color: #293e7d;
+}
+
+.status-label {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 25px;
+    color: #8994a8;
+    background: #f8f9fc;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.action-area {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 17px;
+    border: none;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.back-btn {
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.deactivate-btn {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.activate-btn {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.action-btn:hover {
+    opacity: .85;
+}
+
+@media(max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 550px) {
+    .user-detail-page {
+        padding: 12px;
+    }
+
+    .detail-hero {
+        padding: 25px 20px;
+    }
+
+    .detail-hero h1 {
+        font-size: 23px;
+    }
+
+    .stats-grid,
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card,
+    .content-card {
+        padding: 18px;
+    }
+
+    .action-area {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="user-detail-page">
+
+    <!-- PAGE HEADER -->
+
+    <section class="detail-hero">
+        <span>JOBCONNECT · ADMINISTRATION</span>
+        <h1>User Account Details</h1>
+        <p>View account information, recruitment activity and user history.</p>
+    </section>
+
+
+    <!-- USER PROFILE -->
+
+    <section class="profile-card">
+
+        <div class="profile-header">
+
+            <div class="profile-avatar">
+
+                {% if profile and profile.profile_image %}
+                    <img src="{{ profile.profile_image.url }}" alt="User profile">
+                {% else %}
+                    {{ target_user.username|first|upper }}
+                {% endif %}
+
+            </div>
+
+            <div class="profile-heading">
+
+                <h2>
+                    {{ target_user.get_full_name|default:target_user.username }}
+                </h2>
+
+                <p>@{{ target_user.username }}</p>
+
+                {% if target_user.is_active %}
+                    <span class="badge badge-active">Active Account</span>
+                {% else %}
+                    <span class="badge badge-inactive">Inactive Account</span>
+                {% endif %}
+
+                {% if profile %}
+                    <span class="badge badge-role">
+                        {{ profile.get_role_display|default:profile.role }}
+                    </span>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="action-area">
+
+            <a href="{% url 'dashboard:admin_users' %}" class="action-btn back-btn">
+                ← Back to Users
+            </a>
+
+            {% if not target_user.is_superuser %}
+
+                <form method="POST"
+                      action="{% url 'dashboard:toggle_user_status' target_user.id %}"
+                      onsubmit="return confirm('Are you sure you want to change this user account status?');">
+
+                    {% csrf_token %}
+
+                    {% if target_user.is_active %}
+                        <button type="submit" class="action-btn deactivate-btn">
+                            Deactivate Account
+                        </button>
+                    {% else %}
+                        <button type="submit" class="action-btn activate-btn">
+                            Activate Account
+                        </button>
+                    {% endif %}
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ACTIVITY COUNTS -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Applications</span>
+            <h3>{{ application_count }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Interviews</span>
+            <h3>{{ interview_count }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span>Saved Jobs</span>
+            <h3>{{ saved_job_count }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span>Reschedule Requests</span>
+            <h3>{{ reschedule_count }}</h3>
+        </div>
+
+    </section>
+
+
+    <!-- ACCOUNT INFORMATION -->
+
+    <section class="content-card">
+
+        <h2 class="section-title">Account Information</h2>
+
+        <div class="info-grid">
+
+            <div class="info-box">
+                <span>First Name</span>
+                <strong>{{ target_user.first_name|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="info-box">
+                <span>Last Name</span>
+                <strong>{{ target_user.last_name|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="info-box">
+                <span>Email Address</span>
+                <strong>{{ target_user.email|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="info-box">
+                <span>Username</span>
+                <strong>{{ target_user.username }}</strong>
+            </div>
+
+            <div class="info-box">
+                <span>Phone Number</span>
+                <strong>
+                    {% if profile and profile.phone %}
+                        {{ profile.phone }}
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="info-box">
+                <span>Birthday</span>
+                <strong>
+                    {% if profile and profile.birthday %}
+                        {{ profile.birthday|date:"d M Y" }}
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="info-box">
+                <span>Date Joined</span>
+                <strong>{{ target_user.date_joined|date:"d M Y, h:i A" }}</strong>
+            </div>
+
+            <div class="info-box">
+                <span>Last Login</span>
+                <strong>
+                    {% if target_user.last_login %}
+                        {{ target_user.last_login|date:"d M Y, h:i A" }}
+                    {% else %}
+                        Never logged in
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="info-box">
+                <span>Email Verification</span>
+                <strong>
+                    {% if profile and profile.email_verified %}
+                        Verified
+                    {% else %}
+                        Not verified
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="info-box">
+                <span>Account Type</span>
+                <strong>
+                    {% if target_user.is_superuser %}
+                        Superuser
+                    {% elif target_user.is_staff %}
+                        Staff
+                    {% else %}
+                        Regular User
+                    {% endif %}
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- APPLICATION HISTORY -->
+
+    <section class="content-card">
+
+        <h2 class="section-title">Application History</h2>
+
+        {% if applications %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Status</th>
+                            <th>Applied Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for application in applications %}
+                            <tr>
+                                <td><strong>{{ application.job.title }}</strong></td>
+                                <td>{{ application.job.company_name }}</td>
+                                <td>
+                                    <span class="status-label">
+                                        {{ application.get_status_display|default:application.status }}
+                                    </span>
+                                </td>
+                                <td>{{ application.applied_at|date:"d M Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="empty-message">No applications found for this user.</div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- INTERVIEW HISTORY -->
+
+    <section class="content-card">
+
+        <h2 class="section-title">Interview History</h2>
+
+        {% if interviews %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Job</th>
+                            <th>Interview Round</th>
+                            <th>Scheduled Date</th>
+                            <th>Status</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for interview in interviews %}
+                            <tr>
+                                <td><strong>{{ interview.application.job.title }}</strong></td>
+                                <td>{{ interview.get_interview_round_display|default:interview.interview_round }}</td>
+                                <td>{{ interview.scheduled_at|date:"d M Y, h:i A" }}</td>
+                                <td>
+                                    <span class="status-label">{{ interview.status }}</span>
+                                </td>
+                                <td>{{ interview.result|default:"Pending" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="empty-message">No interview records found for this user.</div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- SAVED JOBS -->
+
+    <section class="content-card">
+
+        <h2 class="section-title">Saved Jobs</h2>
+
+        {% if saved_jobs %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Location</th>
+                            <th>Saved Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for saved in saved_jobs %}
+                            <tr>
+                                <td><strong>{{ saved.job.title }}</strong></td>
+                                <td>{{ saved.job.company_name }}</td>
+                                <td>{{ saved.job.location }}</td>
+                                <td>{{ saved.saved_at|date:"d M Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="empty-message">No saved jobs found for this user.</div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- RESCHEDULE REQUESTS -->
+
+    <section class="content-card">
+
+        <h2 class="section-title">Interview Reschedule Requests</h2>
+
+        {% if reschedule_requests %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Interview</th>
+                            <th>Requested Date</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in reschedule_requests %}
+                            <tr>
+                                <td>
+                                    {{ item.interview.application.job.title }}
+                                </td>
+                                <td>{{ item.requested_at|date:"d M Y, h:i A" }}</td>
+                                <td>{{ item.reason|truncatewords:12 }}</td>
+                                <td>
+                                    <span class="status-label">{{ item.status }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="empty-message">No reschedule requests found for this user.</div>
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

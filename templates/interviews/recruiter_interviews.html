@@ -1,0 +1,568 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Interviews | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.interview-dashboard {
+    max-width: 1250px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+/* HERO */
+.interview-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #172554, #3155d9, #7863df);
+    color: white;
+    margin-bottom: 28px;
+}
+
+.interview-hero::after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border: 36px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -65px;
+    top: -115px;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 15px;
+    background: rgba(255,255,255,.16);
+    border-radius: 25px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+}
+
+.interview-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.interview-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+/* STATS */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    background: white;
+    padding: 23px;
+    border: 1px solid #e8ecf4;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+    transition: .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 23px rgba(30,50,100,.09);
+}
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 100%;
+    left: 0;
+    top: 0;
+    background: #3155d9;
+}
+
+.stat-upcoming::before { background: #e6a23c; }
+.stat-completed::before { background: #16a34a; }
+.stat-cancelled::before { background: #dc5252; }
+.stat-selected::before { background: #7c3aed; }
+.stat-rejected::before { background: #dc2626; }
+
+.stat-card h3 {
+    color: #7b879c;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+.stat-card p {
+    color: #263f91;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0;
+}
+
+/* SECTION */
+.section-header {
+    margin: 35px 0 20px;
+}
+
+.section-header h2 {
+    color: #263b7e;
+    font-size: 22px;
+    margin: 0 0 7px;
+}
+
+.section-header p {
+    color: #8994a8;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* INTERVIEW CARD */
+.interview-card {
+    background: white;
+    border: 1px solid #e7ebf4;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+    transition: .2s;
+}
+
+.interview-card:hover {
+    box-shadow: 0 10px 26px rgba(30,50,100,.08);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.job-info h3 {
+    color: #263b7e;
+    font-size: 20px;
+    margin: 0 0 7px;
+}
+
+.job-info p {
+    color: #8994a8;
+    font-size: 12px;
+    margin: 0;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 8px 15px;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #fff7e6;
+    color: #b7791f;
+}
+
+.status-completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.status-rescheduled {
+    background: #eaf2ff;
+    color: #3155d9;
+}
+
+/* DETAILS */
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.detail-box {
+    background: #f7f8fc;
+    border: 1px solid #edf0f6;
+    padding: 15px;
+    border-radius: 11px;
+    min-width: 0;
+}
+
+.detail-box span {
+    display: block;
+    color: #8994a8;
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.detail-box strong {
+    color: #34446e;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* RESULT */
+.result-row {
+    padding: 13px 16px;
+    border-radius: 10px;
+    background: #f2f5ff;
+    color: #526078;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.result-row strong {
+    color: #3155d9;
+}
+
+/* ACTION BUTTONS */
+.action-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid #edf0f6;
+}
+
+.action-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 16px;
+    border-radius: 9px;
+    text-decoration: none !important;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.view-btn {
+    background: #3155d9;
+    color: white !important;
+}
+
+.edit-btn {
+    background: #edf1ff;
+    color: #3155d9 !important;
+    border-color: #dce4ff;
+}
+
+.cancel-btn {
+    background: #fff1f1;
+    color: #dc2626;
+    border-color: #ffdada;
+}
+
+.feedback-btn {
+    background: #ecfdf3;
+    color: #15803d !important;
+    border-color: #c7f0d5;
+}
+
+.reschedule-btn {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 10px 15px;
+    background: #fff7e6;
+    color: #a16207 !important;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* EMPTY */
+.empty-card {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 17px;
+    padding: 45px 20px;
+    text-align: center;
+    color: #8994a8;
+}
+
+.empty-card h3 {
+    color: #34446e;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.empty-card p {
+    font-size: 13px;
+    margin: 0;
+}
+
+/* RESPONSIVE */
+@media(max-width: 850px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .details-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 550px) {
+    .interview-dashboard {
+        padding: 12px;
+    }
+
+    .interview-hero {
+        padding: 27px 21px;
+    }
+
+    .interview-hero h1 {
+        font-size: 24px;
+    }
+
+    .stats-grid,
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .interview-card {
+        padding: 18px;
+    }
+
+    .action-area {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .action-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="interview-dashboard">
+
+    <!-- HERO -->
+    <section class="interview-hero">
+
+        <span class="hero-label">
+            JOBCONNECT · RECRUITMENT INTELLIGENCE
+        </span>
+
+        <h1>Interview Management</h1>
+
+        <p>
+            Manage candidate interviews, monitor recruitment progress
+            and track interview outcomes from one place.
+        </p>
+
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Interviews</h3>
+            <p>{{ total_interviews|default:0 }}</p>
+        </div>
+
+        <div class="stat-card stat-upcoming">
+            <h3>Upcoming Interviews</h3>
+            <p>{{ upcoming_interviews|default:0 }}</p>
+        </div>
+
+        <div class="stat-card stat-completed">
+            <h3>Completed Interviews</h3>
+            <p>{{ completed_interviews|default:0 }}</p>
+        </div>
+
+        <div class="stat-card stat-cancelled">
+            <h3>Cancelled Interviews</h3>
+            <p>{{ cancelled_interviews|default:0 }}</p>
+        </div>
+
+        <div class="stat-card stat-selected">
+            <h3>Selected Candidates</h3>
+            <p>{{ selected_candidates|default:0 }}</p>
+        </div>
+
+        <div class="stat-card stat-rejected">
+            <h3>Rejected Candidates</h3>
+            <p>{{ rejected_candidates|default:0 }}</p>
+        </div>
+
+    </section>
+
+    <!-- INTERVIEW LIST -->
+    <div class="section-header">
+
+        <h2>Interview Details</h2>
+
+        <p>
+            View interview schedules, manage meetings and evaluate candidates.
+        </p>
+
+    </div>
+
+    {% for interview in interviews %}
+
+        <article class="interview-card">
+
+            <div class="card-top">
+
+                <div class="job-info">
+
+                    <h3>{{ interview.application.job.title }}</h3>
+
+                    <p>
+                        {{ interview.application.job.company_name }}
+                        &nbsp;·&nbsp;
+                        {{ interview.application.job.location }}
+                    </p>
+
+                </div>
+
+                <span class="status-badge
+                    {% if interview.status == 'Completed' %}status-completed
+                    {% elif interview.status == 'Cancelled' %}status-cancelled
+                    {% elif interview.status == 'Rescheduled' %}status-rescheduled
+                    {% endif %}">
+
+                    {{ interview.status }}
+
+                </span>
+
+            </div>
+
+            <div class="details-grid">
+
+                <div class="detail-box">
+                    <span>Candidate</span>
+                    <strong>
+                        {{ interview.application.candidate.get_full_name|default:interview.application.candidate.username }}
+                    </strong>
+                </div>
+
+                <div class="detail-box">
+                    <span>Interview Round</span>
+                    <strong>{{ interview.get_interview_round_display }}</strong>
+                </div>
+
+                <div class="detail-box">
+                    <span>Scheduled Date</span>
+                    <strong>{{ interview.scheduled_at|date:"d M Y" }}</strong>
+                </div>
+
+                <div class="detail-box">
+                    <span>Scheduled Time</span>
+                    <strong>{{ interview.scheduled_at|date:"h:i A" }}</strong>
+                </div>
+
+                <div class="detail-box">
+                    <span>Interview Mode</span>
+                    <strong>{{ interview.get_mode_display|default:interview.mode }}</strong>
+                </div>
+
+                <div class="detail-box">
+                    <span>Company</span>
+                    <strong>{{ interview.application.job.company_name }}</strong>
+                </div>
+
+            </div>
+
+            <div class="result-row">
+                <strong>Interview Result:</strong>
+                {{ interview.result|default:"Pending" }}
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-area">
+
+                <a href="{% url 'interviews:interview_detail' interview.id %}"
+                   class="action-btn view-btn">
+                    View Details →
+                </a>
+
+                {% if interview.status == "Scheduled" or interview.status == "Rescheduled" %}
+
+                    <a href="{% url 'interviews:edit_interview' interview.id %}"
+                       class="action-btn edit-btn">
+                        ✎ Edit Interview
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'interviews:cancel_interview' interview.id %}"
+                          style="display:inline;"
+                          onsubmit="return confirm('Are you sure you want to cancel this interview?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="action-btn cancel-btn">
+                            ✕ Cancel Interview
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+                <a href="{% url 'interviews:interview_feedback' interview.id %}"
+                   class="action-btn feedback-btn">
+                    ✓ Feedback / Result
+                </a>
+
+            </div>
+
+            {% for request_item in interview.reschedule_requests.all %}
+
+                {% if request_item.status == "Pending" %}
+
+                    <a href="{% url 'interviews:manage_reschedule' request_item.id %}"
+                       class="reschedule-btn">
+                        Review Reschedule Request →
+                    </a>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </article>
+
+    {% empty %}
+
+        <div class="empty-card">
+
+            <h3>No Interviews Scheduled</h3>
+
+            <p>
+                Interview schedules will appear here when candidates are scheduled.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

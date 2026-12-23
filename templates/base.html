@@ -1,0 +1,348 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}JobConnect - Find Your Dream Career{% endblock %}</title>
+
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        /* NAVBAR - PRESERVED */
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 16px 4%;
+            background: #ffffff;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            gap: 20px;
+            position: relative;
+            z-index: 100;
+        }
+
+        /* LOGO */
+
+        .navbar .logo {
+            flex-shrink: 0;
+            font-size: 24px;
+            font-weight: 800;
+            color: #253b80;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .navbar .logo span {
+            color: #6546c7;
+        }
+
+        /* NAVIGATION LINKS */
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .nav-links a {
+            color: #334155;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            color: #3155d9;
+        }
+
+        /* NOTIFICATIONS */
+
+        .nav-links .notification-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 12px;
+            background: #eef2ff;
+            border-radius: 8px;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            background: #dc2626;
+            color: white;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        /* PROFILE AND LOGOUT */
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .nav-buttons span {
+            color: #334155;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .nav-buttons form {
+            margin: 0;
+        }
+
+        /* MOBILE MENU */
+
+        .menu-btn {
+            display: none;
+            border: none;
+            background: transparent;
+            font-size: 23px;
+            cursor: pointer;
+            color: #253b80;
+        }
+
+        @media (max-width: 1050px) {
+            .navbar {
+                flex-wrap: wrap;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                align-items: flex-start;
+                flex-basis: 100%;
+                width: 100%;
+                gap: 15px;
+                padding: 15px 0;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-buttons {
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 14px 5%;
+            }
+
+            .nav-buttons {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+
+        <!-- LOGO -->
+
+        <a href="{% url 'home' %}" class="logo">
+            <i class="fa-solid fa-briefcase"></i>
+            Job<span>Connect</span>
+        </a>
+
+        <!-- NAVIGATION LINKS -->
+
+        <nav class="nav-links" id="navLinks">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'home' %}#jobs">Find Jobs</a>
+
+            <a href="{% url 'home' %}#categories">Categories</a>
+
+            <a href="{% url 'home' %}#about">About Us</a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'notifications:list' %}"
+                   class="notification-link">
+
+                    <i class="fa-solid fa-bell"></i>
+                    Notifications
+
+                    {% if unread_notification_count > 0 %}
+                        <span class="notification-badge">
+                            {{ unread_notification_count }}
+                        </span>
+                    {% endif %}
+
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+        <!-- PROFILE AND LOGOUT -->
+
+        <div class="nav-buttons">
+
+            {% if user.is_authenticated %}
+
+                <span>
+                    Hi, {{ user.first_name|default:user.username }}
+                </span>
+
+                <a href="{% url 'accounts:profile' %}" class="login-btn">
+                    My Profile
+                </a>
+
+                <form method="POST" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="register-btn">
+                        Logout
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'accounts:login' %}" class="login-btn">
+                    Login
+                </a>
+
+                <a href="{% url 'accounts:register' %}" class="register-btn">
+                    Register
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <!-- MOBILE MENU BUTTON -->
+
+        <button class="menu-btn" id="menuBtn" type="button"
+                aria-label="Toggle navigation menu"
+                aria-expanded="false">
+
+            <i class="fa-solid fa-bars"></i>
+
+        </button>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main>
+
+        {% if messages %}
+
+            <div class="messages-container">
+
+                {% for message in messages %}
+
+                    <div class="alert alert-{{ message.tags }}"
+                         role="alert">
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <div class="footer-content">
+
+            <div>
+                <h2>JobConnect</h2>
+                <p>Your career journey starts here.</p>
+            </div>
+
+            <div>
+                <h3>Quick Links</h3>
+
+                <a href="{% url 'home' %}">Home</a>
+
+                <a href="{% url 'home' %}#jobs">Find Jobs</a>
+
+                <a href="{% url 'home' %}#about">About Us</a>
+            </div>
+
+            <div>
+                <h3>Contact</h3>
+
+                <p>Email: support@jobconnect.com</p>
+
+                <p>Website: JobConnect</p>
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            © 2026 JobConnect. All rights reserved.
+        </div>
+
+    </footer>
+
+
+    
+     <!-- FLOATING AI CHATBOT -->
+<a href="{% url 'chatbot:chat' %}"
+   class="chatbot-btn"
+   title="AI Career Assistant"
+   aria-label="Open AI Career Assistant">
+
+    <i class="fa-solid fa-robot"></i>
+
+</a>
+   
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="{% static 'js/main.js' %}"></script>
+
+</body>
+
+</html>

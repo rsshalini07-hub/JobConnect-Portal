@@ -1,0 +1,467 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Result | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.result-page {
+    max-width: 1050px;
+    margin: 40px auto 60px;
+    padding: 20px;
+    color: #293653;
+}
+
+.result-hero {
+    background: linear-gradient(120deg, #172b69, #3155d9, #7185f4);
+    color: white;
+    text-align: center;
+    padding: 42px 25px;
+    border-radius: 22px;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.result-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -65px;
+    top: -110px;
+}
+
+.result-label {
+    display: inline-block;
+    background: rgba(255,255,255,.16);
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.result-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.result-hero h2 {
+    color: rgba(255,255,255,.9);
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.score {
+    font-size: 52px;
+    font-weight: 800;
+    margin: 10px 0 0;
+}
+
+.percentage {
+    font-size: 23px;
+    font-weight: 700;
+    margin: 5px 0 15px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.18);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+}
+
+.stat-card span {
+    color: #7d879c;
+    font-size: 13px;
+}
+
+.stat-card h3 {
+    color: #2948b5;
+    font-size: 21px;
+    margin: 10px 0 0;
+}
+
+.result-card {
+    background: white;
+    border: 1px solid #e7ebf4;
+    border-radius: 17px;
+    padding: 27px;
+    margin-bottom: 23px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+}
+
+.section-heading {
+    color: #263b7e;
+    font-size: 21px;
+    margin: 0 0 8px;
+}
+
+.section-subtitle {
+    color: #8490a5;
+    font-size: 13px;
+    margin: 0 0 22px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 17px;
+}
+
+.info-box {
+    background: #f7f8fc;
+    padding: 17px;
+    border-radius: 11px;
+}
+
+.info-box span {
+    display: block;
+    color: #8791a5;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.info-box strong {
+    color: #34446d;
+    font-size: 14px;
+}
+
+/* Answer review */
+.answer-item {
+    border: 1px solid #e8ecf4;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 17px;
+    background: #fff;
+}
+
+.question-title {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #293b6e;
+    margin: 0 0 18px;
+}
+
+.answer-row {
+    padding: 13px 15px;
+    border-radius: 9px;
+    margin: 10px 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.your-answer {
+    background: #f3f6ff;
+    color: #40527e;
+}
+
+.correct-answer {
+    background: #ecfdf3;
+    color: #167344;
+    border: 1px solid #c7f0d5;
+}
+
+.wrong-answer {
+    background: #fff1f1;
+    color: #bd3333;
+    border: 1px solid #ffdada;
+}
+
+.answer-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.status-correct {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.status-wrong {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.marks-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 17px;
+    padding-top: 14px;
+    border-top: 1px solid #edf0f6;
+    color: #68748b;
+    font-size: 13px;
+}
+
+.marks-value {
+    color: #2948b5;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.empty-message {
+    background: #f7f8fc;
+    padding: 22px;
+    text-align: center;
+    border-radius: 12px;
+    color: #7d879c;
+}
+
+.back-btn {
+    display: inline-block;
+    background: linear-gradient(110deg, #3155d9, #6579ed);
+    color: white !important;
+    text-decoration: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(49,85,217,.25);
+}
+
+@media(max-width: 650px) {
+    .result-page {
+        padding: 12px;
+    }
+
+    .result-hero {
+        padding: 30px 18px;
+    }
+
+    .result-hero h1 {
+        font-size: 24px;
+    }
+
+    .score {
+        font-size: 42px;
+    }
+
+    .result-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .result-card {
+        padding: 19px;
+    }
+
+    .answer-item {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="result-page">
+
+    <!-- RESULT HEADER -->
+    <div class="result-hero">
+
+        <span class="result-label">JOBConnect · ASSESSMENT REPORT</span>
+
+        <h1>Assessment Result</h1>
+
+        <h2>{{ attempt.assessment.title }}</h2>
+
+        <div class="score">
+            {{ attempt.score }} / {{ attempt.total_marks }}
+        </div>
+
+        <div class="percentage">
+            {{ percentage }}%
+        </div>
+
+        <span class="status-badge">
+            {{ attempt.get_status_display }}
+        </span>
+
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="result-stats">
+
+        <div class="stat-card">
+            <span>Total Score</span>
+            <h3>{{ attempt.score }} / {{ attempt.total_marks }}</h3>
+        </div>
+
+        <div class="stat-card">
+            <span>Percentage</span>
+            <h3>{{ percentage }}%</h3>
+        </div>
+
+        <div class="stat-card">
+            <span>Assessment Status</span>
+            <h3>{{ attempt.get_status_display }}</h3>
+        </div>
+
+    </div>
+
+    <!-- ASSESSMENT INFORMATION -->
+    <div class="result-card">
+
+        <h2 class="section-heading">Assessment Information</h2>
+
+        <p class="section-subtitle">
+            Details about your completed assessment.
+        </p>
+
+        <div class="info-grid">
+
+            <div class="info-box">
+                <span>Job Position</span>
+                <strong>{{ attempt.assessment.job.title }}</strong>
+            </div>
+
+            <div class="info-box">
+                <span>Company</span>
+                <strong>{{ attempt.assessment.job.company_name }}</strong>
+            </div>
+
+            <div class="info-box">
+                <span>Started At</span>
+                <strong>
+                    {{ attempt.started_at|date:"d M Y, h:i A" }}
+                </strong>
+            </div>
+
+            <div class="info-box">
+                <span>Submitted At</span>
+                <strong>
+                    {% if attempt.submitted_at %}
+                        {{ attempt.submitted_at|date:"d M Y, h:i A" }}
+                    {% else %}
+                        Not submitted
+                    {% endif %}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ANSWER REVIEW -->
+    <div class="result-card">
+
+        <h2 class="section-heading">Answer Review</h2>
+
+        <p class="section-subtitle">
+            Review your selected answers and the correct answers.
+        </p>
+
+        {% for answer in answers %}
+
+            <div class="answer-item">
+
+                <h3 class="question-title">
+                    {{ forloop.counter }}.
+                    {{ answer.question.question_text }}
+                </h3>
+
+                <div class="answer-row your-answer">
+                    <strong>Your Answer:</strong>
+
+                    {% if answer.selected_option %}
+                        {{ answer.selected_option.option_text }}
+                    {% else %}
+                        Not Answered
+                    {% endif %}
+                </div>
+
+                <!-- CORRECT ANSWER: DISPLAY REGARDLESS OF RESULT -->
+                <div class="answer-row correct-answer">
+
+                    <strong>Correct Answer:</strong>
+
+                    {% for option in answer.question.options.all %}
+                        {% if option.is_correct %}
+                            {{ option.option_text }}
+                        {% endif %}
+                    {% endfor %}
+
+                </div>
+
+                {% if answer.is_correct %}
+
+                    <span class="answer-status status-correct">
+                        ✓ Correct Answer
+                    </span>
+
+                {% else %}
+
+                    <span class="answer-status status-wrong">
+                        ✕ Incorrect Answer
+                    </span>
+
+                {% endif %}
+
+                <div class="marks-row">
+
+                    <span>Marks Awarded</span>
+
+                    <span class="marks-value">
+                        {{ answer.marks_awarded }}
+                        / {{ answer.question.marks }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-message">
+                No answer details available.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- BACK BUTTON -->
+    <div style="text-align:center; margin-top:30px;">
+
+        <a href="{% url 'assessments:candidate_list' %}"
+           class="back-btn">
+            ← Back to Assessments
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

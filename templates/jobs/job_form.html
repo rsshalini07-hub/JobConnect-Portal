@@ -1,0 +1,457 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+    .job-form-wrapper {
+        max-width: 900px;
+        margin: 45px auto;
+        padding: 20px;
+    }
+
+    .job-form-card {
+        background: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(30, 50, 100, 0.10);
+        border: 1px solid #edf0f7;
+    }
+
+    .job-form-header {
+        background: linear-gradient(135deg, #243b80, #4169e1);
+        padding: 35px;
+        color: white;
+    }
+
+    .job-form-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 10px;
+    }
+
+    .job-form-header p {
+        margin: 0;
+        color: #e0e7ff;
+        font-size: 14px;
+    }
+
+    .job-form-body {
+        padding: 35px;
+    }
+
+    .form-section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #253b80;
+        margin: 10px 0 22px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e8ecf5;
+    }
+
+    .job-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #34415e;
+        margin-bottom: 9px;
+    }
+
+    .required-star {
+        color: #e63946;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #dce2ef;
+        border-radius: 9px;
+        background: #fbfcff;
+        color: #26334d;
+        font-size: 14px;
+        outline: none;
+        box-sizing: border-box;
+        transition: 0.25s;
+    }
+
+    .form-control:focus {
+        border-color: #4169e1;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.12);
+    }
+
+    textarea.form-control {
+        min-height: 125px;
+        resize: vertical;
+    }
+
+    select.form-control {
+        cursor: pointer;
+    }
+
+    .form-control.is-invalid {
+        border-color: #dc3545;
+        background: #fffafa;
+    }
+
+    .field-error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 7px;
+        display: block;
+    }
+
+    .field-help {
+        color: #8791a5;
+        font-size: 12px;
+        margin-top: 6px;
+        display: block;
+    }
+
+    .form-alert {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 22px;
+        font-size: 14px;
+    }
+
+    .form-alert.error {
+        background: #fff0f0;
+        color: #b42318;
+        border: 1px solid #ffcaca;
+    }
+
+    .form-alert.success {
+        background: #eaf8ef;
+        color: #18743b;
+        border: 1px solid #bce8ca;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-top: 25px;
+        padding-top: 25px;
+        border-top: 1px solid #edf0f7;
+    }
+
+    .save-job-btn {
+        background: linear-gradient(135deg, #3155d9, #2443b8);
+        color: white;
+        border: none;
+        padding: 14px 30px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .save-job-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(49, 85, 217, 0.25);
+    }
+
+    .cancel-job-btn {
+        color: #526078;
+        text-decoration: none;
+        padding: 13px 22px;
+        border-radius: 9px;
+        border: 1px solid #dce2ef;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .cancel-job-btn:hover {
+        background: #f4f6fb;
+    }
+
+    .validation-summary {
+        display: none;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        background: #fff0f0;
+        color: #b42318;
+        border: 1px solid #ffcaca;
+        font-size: 14px;
+    }
+
+    @media(max-width: 650px) {
+        .job-form-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .job-form-body {
+            padding: 22px;
+        }
+
+        .job-form-header {
+            padding: 25px;
+        }
+
+        .job-form-header h1 {
+            font-size: 23px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .save-job-btn,
+        .cancel-job-btn {
+            text-align: center;
+        }
+    }
+</style>
+
+
+<div class="job-form-wrapper">
+
+    <div class="job-form-card">
+
+        <div class="job-form-header">
+
+            <h1>{{ page_title }}</h1>
+
+            <p>
+                Create a professional job listing and connect with
+                talented candidates.
+            </p>
+
+        </div>
+
+
+        <div class="job-form-body">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="form-alert {% if message.tags == 'success' %}success{% else %}error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+
+            {% if form.non_field_errors %}
+                <div class="form-alert error">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}<br>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+
+            <div class="validation-summary" id="validationSummary">
+                Please fill in all required fields before submitting.
+            </div>
+
+
+            <form method="POST" id="jobForm" novalidate>
+
+                {% csrf_token %}
+
+                <h3 class="form-section-title">
+                    Job Information
+                </h3>
+
+
+                <div class="job-form-grid">
+
+                    {% for field in form %}
+
+                        <div class="form-group {% if field.name == 'description' or field.name == 'requirements' or field.name == 'skills_required' %}full-width{% endif %}">
+
+                            <label for="{{ field.id_for_label }}">
+
+                                {{ field.label }}
+
+                                {% if field.field.required %}
+                                    <span class="required-star">*</span>
+                                {% endif %}
+
+                            </label>
+
+
+                            <div class="field-wrapper">
+
+                                {{ field }}
+
+                            </div>
+
+
+                            {% if field.help_text %}
+                                <small class="field-help">
+                                    {{ field.help_text }}
+                                </small>
+                            {% endif %}
+
+
+                            {% for error in field.errors %}
+                                <span class="field-error">
+                                    {{ error }}
+                                </span>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button type="submit" class="save-job-btn">
+                        Save Job
+                    </button>
+
+                    <a href="{% url 'jobs:recruiter_jobs' %}"
+                       class="cancel-job-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("jobForm");
+    const summary = document.getElementById("validationSummary");
+
+    if (!form) return;
+
+    // Apply professional input styling
+    const fields = form.querySelectorAll("input, select, textarea");
+
+    fields.forEach(function(field) {
+
+        if (field.type !== "hidden" && field.type !== "checkbox") {
+            field.classList.add("form-control");
+        }
+
+    });
+
+
+    form.addEventListener("submit", function(event) {
+
+        let firstInvalidField = null;
+
+        // Clear previous custom validation messages
+        form.querySelectorAll(".js-validation-error").forEach(function(error) {
+            error.remove();
+        });
+
+        fields.forEach(function(field) {
+
+            field.classList.remove("is-invalid");
+
+            if (field.type === "hidden" ||
+                field.type === "checkbox" ||
+                field.type === "submit") {
+                return;
+            }
+
+            if (field.required && !field.value.trim()) {
+
+                field.classList.add("is-invalid");
+
+                const error = document.createElement("span");
+
+                error.className = "field-error js-validation-error";
+                error.textContent = "This field is required.";
+
+                field.parentElement.appendChild(error);
+
+                if (!firstInvalidField) {
+                    firstInvalidField = field;
+                }
+
+            }
+
+        });
+
+
+        if (firstInvalidField) {
+
+            event.preventDefault();
+
+            summary.style.display = "block";
+
+            firstInvalidField.focus();
+
+            firstInvalidField.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+        } else {
+
+            summary.style.display = "none";
+
+        }
+
+    });
+
+
+    fields.forEach(function(field) {
+
+        field.addEventListener("input", function() {
+
+            if (field.value.trim()) {
+
+                field.classList.remove("is-invalid");
+
+                const error = field.parentElement.querySelector(
+                    ".js-validation-error"
+                );
+
+                if (error) {
+                    error.remove();
+                }
+
+            }
+
+        });
+
+        field.addEventListener("change", function() {
+
+            if (field.value.trim()) {
+                field.classList.remove("is-invalid");
+            }
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

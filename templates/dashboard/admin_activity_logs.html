@@ -1,0 +1,665 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Logs | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.activity-page {
+    max-width: 1250px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+.activity-hero {
+    background: linear-gradient(120deg, #172554, #3155d9, #7863df);
+    padding: 38px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.activity-hero h1 {
+    color: white;
+    font-size: 29px;
+    margin: 12px 0;
+}
+
+.activity-hero p {
+    color: #e0e7ff;
+    font-size: 13px;
+    margin: 0;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.16);
+    border-radius: 25px;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+}
+
+.stat-card span {
+    color: #8994a8;
+    font-size: 12px;
+}
+
+.stat-card h2 {
+    color: #3155d9;
+    font-size: 28px;
+    margin: 12px 0 0;
+}
+
+.filter-card,
+.logs-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 17px;
+    padding: 25px;
+    margin-bottom: 23px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+}
+
+.section-title {
+    color: #263b7e;
+    font-size: 19px;
+    margin: 0 0 7px;
+}
+
+.section-subtitle {
+    color: #8994a8;
+    font-size: 12px;
+    margin: 0 0 22px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr 1fr;
+    gap: 13px;
+}
+
+.filter-field label {
+    display: block;
+    color: #526078;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    height: 43px;
+    padding: 0 11px;
+    border: 1px solid #e1e6f0;
+    border-radius: 9px;
+    background: #fafbff;
+    color: #34446e;
+    font-size: 12px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    border-color: #6575e8;
+    background: white;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.filter-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 18px;
+    background: #3155d9;
+    color: white;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.clear-btn {
+    background: #f1f3f9;
+    color: #526078;
+}
+
+.logs-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.logs-heading h2 {
+    color: #263b7e;
+    font-size: 20px;
+    margin: 0;
+}
+
+.result-count {
+    background: #eef2ff;
+    color: #4338ca;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.activity-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.activity-table th {
+    background: #f2f5ff;
+    color: #354b91;
+    text-align: left;
+    padding: 15px 13px;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.activity-table td {
+    padding: 16px 13px;
+    border-bottom: 1px solid #edf0f6;
+    color: #596780;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.activity-table tbody tr:hover {
+    background: #fafbff;
+}
+
+.actor-name {
+    color: #293e7d;
+    font-weight: 750;
+}
+
+.activity-badge {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.badge-login,
+.badge-user_registered {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.badge-logout {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.badge-job_created,
+.badge-interview_created {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge-application_created {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.badge-user_status_changed,
+.badge-job_status_changed {
+    background: #fff7e6;
+    color: #b7791f;
+}
+
+.badge-application_status_changed,
+.badge-interview_updated {
+    background: #fce7f3;
+    color: #be185d;
+}
+
+.description {
+    max-width: 390px;
+    line-height: 1.6;
+}
+
+.ip-text {
+    color: #8994a8;
+    font-size: 11px;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 40px 15px;
+    color: #8994a8;
+    background: #f8f9fc;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 25px;
+}
+
+.pagination a,
+.pagination span {
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: white;
+    border: 1px solid #e5e9f2;
+    color: #4054a3;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.pagination .current {
+    background: #3155d9;
+    color: white;
+}
+
+.back-area {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.back-btn {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #eef2ff;
+    color: #4338ca !important;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+@media(max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 550px) {
+    .activity-page {
+        padding: 12px;
+    }
+
+    .activity-hero {
+        padding: 27px 20px;
+    }
+
+    .activity-hero h1 {
+        font-size: 23px;
+    }
+
+    .stats-grid,
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-card,
+    .logs-card {
+        padding: 18px;
+    }
+}
+</style>
+
+
+<div class="activity-page">
+
+    <!-- HERO -->
+
+    <section class="activity-hero">
+
+        <span class="hero-label">
+            JOBCONNECT · SYSTEM MONITORING
+        </span>
+
+        <h1>Admin Activity Logs</h1>
+
+        <p>
+            Monitor user actions, recruitment activities
+            and important account events across JobConnect.
+        </p>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Activities</span>
+            <h2>{{ total_logs }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Today's Activities</span>
+            <h2>{{ today_logs }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Login Events</span>
+            <h2>{{ login_count }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Application Events</span>
+            <h2>{{ application_events }}</h2>
+        </div>
+
+    </section>
+
+
+    <!-- FILTERS -->
+
+    <section class="filter-card">
+
+        <h2 class="section-title">Search Activity Records</h2>
+
+        <p class="section-subtitle">
+            Filter activities by user, action and date.
+        </p>
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div class="filter-field">
+
+                    <label for="activity-search">Search</label>
+
+                    <input
+                        type="text"
+                        id="activity-search"
+                        name="q"
+                        placeholder="Username or activity..."
+                        value="{{ search_query }}"
+                    >
+
+                </div>
+
+
+                <div class="filter-field">
+
+                    <label for="activity-action">Activity Type</label>
+
+                    <select id="activity-action" name="action">
+
+                        <option value="all">All Activities</option>
+
+                        {% for value, label in action_choices %}
+
+                            <option
+                                value="{{ value }}"
+                                {% if action_filter == value %}selected{% endif %}
+                            >
+                                {{ label }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="filter-field">
+
+                    <label for="date-from">From Date</label>
+
+                    <input
+                        type="date"
+                        id="date-from"
+                        name="date_from"
+                        value="{{ date_from }}"
+                    >
+
+                </div>
+
+
+                <div class="filter-field">
+
+                    <label for="date-to">To Date</label>
+
+                    <input
+                        type="date"
+                        id="date-to"
+                        name="date_to"
+                        value="{{ date_to }}"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="filter-actions">
+
+                <button type="submit" class="filter-btn">
+                    Search Activities
+                </button>
+
+                <a
+                    href="{% url 'dashboard:admin_activity_logs' %}"
+                    class="filter-btn clear-btn"
+                >
+                    Clear Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- ACTIVITY TABLE -->
+
+    <section class="logs-card">
+
+        <div class="logs-heading">
+
+            <h2>Recent Activity Records</h2>
+
+            <span class="result-count">
+                {{ total_filtered_logs }} Records Found
+            </span>
+
+        </div>
+
+
+        {% if logs %}
+
+            <div class="table-wrapper">
+
+                <table class="activity-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>User</th>
+                            <th>Activity</th>
+                            <th>Description</th>
+                            <th>Target</th>
+                            <th>IP Address</th>
+                            <th>Date & Time</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for log in logs %}
+
+                            <tr>
+
+                                <td>
+
+                                    <span class="actor-name">
+                                        {% if log.actor %}
+                                            {{ log.actor.username }}
+                                        {% else %}
+                                            Deleted User
+                                        {% endif %}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="activity-badge badge-{{ log.action|lower }}">
+                                        {{ log.get_action_display }}
+                                    </span>
+
+                                </td>
+
+
+                                <td class="description">
+                                    {{ log.description }}
+                                </td>
+
+
+                                <td>
+                                    {% if log.target_type %}
+                                        {{ log.target_type }}
+                                        {% if log.target_id %}
+                                            #{{ log.target_id }}
+                                        {% endif %}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+
+                                <td class="ip-text">
+                                    {{ log.ip_address|default:"—" }}
+                                </td>
+
+
+                                <td>
+                                    {{ log.created_at|date:"d M Y" }}
+                                    <br>
+                                    {{ log.created_at|date:"h:i A" }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- PAGINATION -->
+
+            {% if page_obj.has_other_pages %}
+
+                <div class="pagination">
+
+                    {% if page_obj.has_previous %}
+
+                        <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+
+                    {% endif %}
+
+
+                    <span class="current">
+                        Page {{ page_obj.number }}
+                        of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+
+                    {% if page_obj.has_next %}
+
+                        <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="empty-message">
+
+                No activity records found.
+
+                <br><br>
+
+                Try changing your search filters or perform an activity
+                in JobConnect.
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <div class="back-area">
+
+        <a href="{% url 'dashboard:admin_dashboard' %}" class="back-btn">
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

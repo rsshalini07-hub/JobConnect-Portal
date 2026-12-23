@@ -1,0 +1,1112 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Admin Reports & Analytics | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.reports-page {
+    max-width: 1300px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+.reports-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #111c45, #293c91, #7655e8);
+    color: white;
+    margin-bottom: 28px;
+}
+
+.reports-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: -65px;
+    top: -115px;
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 25px;
+    background: rgba(255,255,255,.15);
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.reports-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.reports-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 15px;
+    border-radius: 9px;
+    background: rgba(255,255,255,.15);
+    color: white !important;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.back-link:hover {
+    background: rgba(255,255,255,.25);
+}
+
+.section-heading {
+    color: #293e7d;
+    font-size: 20px;
+    font-weight: 800;
+    margin: 30px 0 7px;
+}
+
+.section-subtitle {
+    color: #8994a8;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 15px;
+    padding: 21px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+    transition: .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 23px rgba(30,50,100,.08);
+}
+
+.stat-card span {
+    display: block;
+    color: #8490a5;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.stat-card h2 {
+    color: #293f91;
+    font-size: 29px;
+    margin: 12px 0 0;
+}
+
+.stat-card small {
+    display: block;
+    color: #9aa4b6;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.green h2 { color: #15945a; }
+.red h2 { color: #dc4545; }
+.orange h2 { color: #d18a22; }
+.purple h2 { color: #8051cc; }
+
+.report-card {
+    background: white;
+    border: 1px solid #e8ecf4;
+    border-radius: 17px;
+    padding: 25px;
+    margin-bottom: 23px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.035);
+    min-width: 0;
+}
+
+.report-card h3 {
+    color: #293e7d;
+    font-size: 18px;
+    margin: 0 0 7px;
+}
+
+.report-description {
+    color: #8994a8;
+    font-size: 12px;
+    margin-bottom: 22px;
+    line-height: 1.6;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 320px;
+}
+
+.chart-container.small {
+    height: 280px;
+}
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.chart-message {
+    display: none;
+    padding: 15px;
+    text-align: center;
+    color: #8994a8;
+    font-size: 12px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    min-width: 450px;
+    border-collapse: collapse;
+}
+
+.report-table th {
+    background: #f2f5ff;
+    color: #354b91;
+    padding: 14px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.report-table td {
+    padding: 14px;
+    border-bottom: 1px solid #edf0f6;
+    color: #596780;
+    font-size: 13px;
+}
+
+.report-table td strong {
+    color: #293e7d;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 25px !important;
+    color: #8994a8 !important;
+}
+
+.report-note {
+    padding: 14px 17px;
+    border-radius: 10px;
+    background: #eef2ff;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 15px;
+}
+
+@media(max-width: 950px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 550px) {
+    .reports-page {
+        padding: 12px;
+    }
+
+    .reports-hero {
+        padding: 27px 20px;
+    }
+
+    .reports-hero h1 {
+        font-size: 24px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-card {
+        padding: 17px;
+    }
+
+    .chart-container {
+        height: 260px;
+    }
+
+    .chart-container.small {
+        height: 250px;
+    }
+}
+</style>
+
+
+<div class="reports-page">
+
+    <!-- HERO -->
+
+    <section class="reports-hero">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                JOBCONNECT · BUSINESS INTELLIGENCE
+            </span>
+
+            <h1>Admin Reports & Analytics</h1>
+
+            <p>
+                Analyze platform growth, monitor recruitment performance
+                and understand user and application trends.
+            </p>
+
+            <a href="{% url 'dashboard:admin_dashboard' %}"
+               class="back-link">
+                ← Back to Admin Dashboard
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- USER OVERVIEW -->
+
+    <h2 class="section-heading">User Overview</h2>
+
+    <p class="section-subtitle">
+        Overall registered user statistics.
+    </p>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Users</span>
+            <h2>{{ total_users }}</h2>
+            <small>All registered accounts</small>
+        </div>
+
+        <div class="stat-card green">
+            <span>Total Candidates</span>
+            <h2>{{ total_candidates }}</h2>
+            <small>Candidate accounts</small>
+        </div>
+
+        <div class="stat-card purple">
+            <span>Total Recruiters</span>
+            <h2>{{ total_recruiters }}</h2>
+            <small>Recruiter accounts</small>
+        </div>
+
+        <div class="stat-card orange">
+            <span>Active Users</span>
+            <h2>{{ active_users }}</h2>
+            <small>Currently active accounts</small>
+        </div>
+
+    </section>
+
+
+    <!-- JOB OVERVIEW -->
+
+    <h2 class="section-heading">Job Posting Overview</h2>
+
+    <p class="section-subtitle">
+        Current job posting statistics.
+    </p>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Jobs</span>
+            <h2>{{ total_jobs }}</h2>
+            <small>All job postings</small>
+        </div>
+
+        <div class="stat-card green">
+            <span>Active Jobs</span>
+            <h2>{{ active_jobs }}</h2>
+            <small>Visible to candidates</small>
+        </div>
+
+        <div class="stat-card red">
+            <span>Inactive Jobs</span>
+            <h2>{{ inactive_jobs }}</h2>
+            <small>Hidden job postings</small>
+        </div>
+
+        <div class="stat-card orange">
+            <span>Inactive Users</span>
+            <h2>{{ inactive_users }}</h2>
+            <small>Disabled accounts</small>
+        </div>
+
+    </section>
+
+
+    <!-- APPLICATION OVERVIEW -->
+
+    <h2 class="section-heading">Application Overview</h2>
+
+    <p class="section-subtitle">
+        Candidate application results and recruitment progress.
+    </p>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Applications</span>
+            <h2>{{ total_applications }}</h2>
+            <small>Applications received</small>
+        </div>
+
+        <div class="stat-card green">
+            <span>Selected</span>
+            <h2>{{ selected_applications }}</h2>
+            <small>Selected candidates</small>
+        </div>
+
+        <div class="stat-card red">
+            <span>Rejected</span>
+            <h2>{{ rejected_applications }}</h2>
+            <small>Rejected applications</small>
+        </div>
+
+        <div class="stat-card orange">
+            <span>Pending</span>
+            <h2>{{ pending_applications }}</h2>
+            <small>Awaiting final decision</small>
+        </div>
+
+    </section>
+
+
+    <!-- COMPANY VERIFICATION -->
+
+    <div class="report-card">
+
+        <h3>Company Verification Overview</h3>
+
+        <p class="report-description">
+            Current company verification request statistics.
+        </p>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Requests</span>
+                <h2>{{ total_verifications }}</h2>
+            </div>
+
+            <div class="stat-card orange">
+                <span>Pending</span>
+                <h2>{{ pending_verifications }}</h2>
+            </div>
+
+            <div class="stat-card green">
+                <span>Approved</span>
+                <h2>{{ approved_companies }}</h2>
+            </div>
+
+            <div class="stat-card red">
+                <span>Rejected</span>
+                <h2>{{ rejected_companies }}</h2>
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- MONTHLY GROWTH -->
+
+    <div class="report-card">
+
+        <h3>Monthly Platform Growth</h3>
+
+        <p class="report-description">
+            User registrations and recruiter registrations during the last six months.
+        </p>
+
+        <div class="chart-container">
+            <canvas id="userGrowthChart"></canvas>
+        </div>
+
+        <div id="userGrowthMessage" class="chart-message">
+            Chart data is not available.
+        </div>
+
+    </div>
+
+
+    <!-- JOB AND APPLICATION TRENDS -->
+
+    <div class="chart-grid">
+
+        <div class="report-card">
+
+            <h3>Monthly Job Postings</h3>
+
+            <p class="report-description">
+                Number of jobs created during the last six months.
+            </p>
+
+            <div class="chart-container small">
+                <canvas id="jobGrowthChart"></canvas>
+            </div>
+
+            <div id="jobGrowthMessage" class="chart-message">
+                Chart data is not available.
+            </div>
+
+        </div>
+
+
+        <div class="report-card">
+
+            <h3>Monthly Applications</h3>
+
+            <p class="report-description">
+                Candidate applications received during the last six months.
+            </p>
+
+            <div class="chart-container small">
+                <canvas id="applicationGrowthChart"></canvas>
+            </div>
+
+            <div id="applicationGrowthMessage" class="chart-message">
+                Chart data is not available.
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- APPLICATION STATUS -->
+
+    <div class="chart-grid">
+
+        <div class="report-card">
+
+            <h3>Application Status Breakdown</h3>
+
+            <p class="report-description">
+                Distribution of candidate application statuses.
+            </p>
+
+            <div class="chart-container small">
+                <canvas id="applicationStatusChart"></canvas>
+            </div>
+
+            <div id="applicationStatusMessage" class="chart-message">
+                No application status data available.
+            </div>
+
+        </div>
+
+
+        <div class="report-card">
+
+            <h3>Job Category Statistics</h3>
+
+            <p class="report-description">
+                Number of job postings in each category.
+            </p>
+
+            <div class="chart-container small">
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div id="categoryMessage" class="chart-message">
+                No job category data available.
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- APPLICATION STATUS TABLE -->
+
+    <div class="report-card">
+
+        <h3>Application Status Report</h3>
+
+        <p class="report-description">
+            Detailed count of applications by status.
+        </p>
+
+        <div class="table-wrap">
+
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>Application Status</th>
+                        <th>Total Applications</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in application_status_statistics %}
+
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ item.status|default:"Not Assigned" }}
+                                </strong>
+                            </td>
+
+                            <td>{{ item.total }}</td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="2" class="empty-message">
+                                No application data available.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- CATEGORY TABLE -->
+
+    <div class="report-card">
+
+        <h3>Job Category Report</h3>
+
+        <p class="report-description">
+            Detailed count of job postings by category.
+        </p>
+
+        <div class="table-wrap">
+
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>Job Category</th>
+                        <th>Total Jobs</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in category_statistics %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ item.category }}</strong>
+                            </td>
+
+                            <td>{{ item.total }}</td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="2" class="empty-message">
+                                No job category data available.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="report-note">
+        <strong>Report Information:</strong>
+        Statistics are generated from the current JobConnect database.
+        Monthly charts display data from the current month and previous five months.
+    </div>
+
+</div>
+
+
+<!-- CHART DATA -->
+
+{{ monthly_labels|json_script:"monthly-labels" }}
+{{ monthly_user_counts|json_script:"monthly-users" }}
+{{ monthly_recruiter_counts|json_script:"monthly-recruiters" }}
+{{ monthly_job_counts|json_script:"monthly-jobs" }}
+{{ monthly_application_counts|json_script:"monthly-applications" }}
+{{ application_status_statistics|json_script:"application-status-data" }}
+{{ category_statistics|json_script:"category-data" }}
+
+
+<!-- CHART INITIALIZATION -->
+
+<script>
+(function () {
+
+    function getJSON(id) {
+
+        const element = document.getElementById(id);
+
+        if (!element) {
+            return [];
+        }
+
+        try {
+            return JSON.parse(element.textContent);
+        } catch (error) {
+            console.error("Chart data error:", id, error);
+            return [];
+        }
+    }
+
+
+    function showMessage(canvasId, messageId) {
+
+        const canvas = document.getElementById(canvasId);
+        const message = document.getElementById(messageId);
+
+        if (canvas) {
+            canvas.style.display = "none";
+        }
+
+        if (message) {
+            message.style.display = "block";
+        }
+    }
+
+
+    function createChart(canvasId, messageId, config) {
+
+        const canvas = document.getElementById(canvasId);
+
+        if (!canvas) {
+            console.error("Canvas not found:", canvasId);
+            return;
+        }
+
+        if (typeof Chart === "undefined") {
+            showMessage(canvasId, messageId);
+            console.error("Chart.js is not loaded.");
+            return;
+        }
+
+        try {
+
+            new Chart(canvas, config);
+
+        } catch (error) {
+
+            showMessage(canvasId, messageId);
+
+            console.error(
+                "Unable to create chart:",
+                canvasId,
+                error
+            );
+
+        }
+    }
+
+
+    function initializeCharts() {
+
+        const labels = getJSON("monthly-labels");
+
+        const users = getJSON("monthly-users");
+        const recruiters = getJSON("monthly-recruiters");
+        const jobs = getJSON("monthly-jobs");
+        const applications = getJSON("monthly-applications");
+
+        const statusData = getJSON("application-status-data");
+        const categoryData = getJSON("category-data");
+
+
+        // MONTHLY USER GROWTH
+
+        createChart(
+            "userGrowthChart",
+            "userGrowthMessage",
+            {
+                type: "line",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [
+                        {
+                            label: "Total Users",
+                            data: users,
+                            borderColor: "#4338ca",
+                            backgroundColor: "rgba(67,56,202,.12)",
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            tension: 0.35,
+                            fill: true
+                        },
+                        {
+                            label: "Recruiters",
+                            data: recruiters,
+                            borderColor: "#16a34a",
+                            backgroundColor: "rgba(22,163,74,.08)",
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            tension: 0.35,
+                            fill: true
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+
+        // MONTHLY JOB POSTINGS
+
+        createChart(
+            "jobGrowthChart",
+            "jobGrowthMessage",
+            {
+                type: "bar",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [{
+                        label: "Jobs Posted",
+                        data: jobs,
+                        backgroundColor: "#6366f1",
+                        borderRadius: 7,
+                        maxBarThickness: 55
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+
+        // MONTHLY APPLICATIONS
+
+        createChart(
+            "applicationGrowthChart",
+            "applicationGrowthMessage",
+            {
+                type: "bar",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [{
+                        label: "Applications",
+                        data: applications,
+                        backgroundColor: "#8b5cf6",
+                        borderRadius: 7,
+                        maxBarThickness: 55
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+
+        // APPLICATION STATUS
+
+        if (statusData.length > 0) {
+
+            createChart(
+                "applicationStatusChart",
+                "applicationStatusMessage",
+                {
+                    type: "doughnut",
+
+                    data: {
+                        labels: statusData.map(
+                            item => item.status || "Not Assigned"
+                        ),
+
+                        datasets: [{
+                            data: statusData.map(
+                                item => Number(item.total) || 0
+                            ),
+
+                            backgroundColor: [
+                                "#3b82f6",
+                                "#f59e0b",
+                                "#8b5cf6",
+                                "#16a34a",
+                                "#ef4444",
+                                "#64748b"
+                            ],
+
+                            borderWidth: 3,
+                            borderColor: "#ffffff",
+                            hoverOffset: 8
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            }
+                        }
+                    }
+                }
+            );
+
+        } else {
+
+            showMessage(
+                "applicationStatusChart",
+                "applicationStatusMessage"
+            );
+
+        }
+
+
+        // JOB CATEGORY
+
+        if (categoryData.length > 0) {
+
+            createChart(
+                "categoryChart",
+                "categoryMessage",
+                {
+                    type: "doughnut",
+
+                    data: {
+                        labels: categoryData.map(
+                            item => item.category || "Uncategorized"
+                        ),
+
+                        datasets: [{
+                            data: categoryData.map(
+                                item => Number(item.total) || 0
+                            ),
+
+                            backgroundColor: [
+                                "#4338ca",
+                                "#0891b2",
+                                "#16a34a",
+                                "#f59e0b",
+                                "#dc2626",
+                                "#8b5cf6",
+                                "#64748b"
+                            ],
+
+                            borderWidth: 3,
+                            borderColor: "#ffffff",
+                            hoverOffset: 8
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            }
+                        }
+                    }
+                }
+            );
+
+        } else {
+
+            showMessage(
+                "categoryChart",
+                "categoryMessage"
+            );
+
+        }
+
+    }
+
+
+    // LOAD CHART.JS WITH FALLBACK SOURCES
+
+    function loadChartLibrary() {
+
+        if (typeof Chart !== "undefined") {
+            initializeCharts();
+            return;
+        }
+
+        const sources = [
+            "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js",
+            "https://unpkg.com/chart.js@4.4.1/dist/chart.umd.min.js"
+        ];
+
+        function loadSource(index) {
+
+            if (index >= sources.length) {
+
+                console.error(
+                    "Chart.js could not be loaded from available sources."
+                );
+
+                showMessage("userGrowthChart", "userGrowthMessage");
+                showMessage("jobGrowthChart", "jobGrowthMessage");
+                showMessage("applicationGrowthChart", "applicationGrowthMessage");
+                showMessage("applicationStatusChart", "applicationStatusMessage");
+                showMessage("categoryChart", "categoryMessage");
+
+                return;
+            }
+
+            const script = document.createElement("script");
+
+            script.src = sources[index];
+            script.async = true;
+
+            script.onload = function () {
+
+                if (typeof Chart !== "undefined") {
+                    initializeCharts();
+                } else {
+                    loadSource(index + 1);
+                }
+
+            };
+
+            script.onerror = function () {
+                loadSource(index + 1);
+            };
+
+            document.head.appendChild(script);
+        }
+
+        loadSource(0);
+    }
+
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            loadChartLibrary
+        );
+
+    } else {
+
+        loadChartLibrary();
+
+    }
+
+})();
+</script>
+
+{% endblock %}
+```

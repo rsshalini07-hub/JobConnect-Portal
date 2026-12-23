@@ -1,0 +1,501 @@
+{% extends "base.html" %}
+
+{% block title %}Create Assessment | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.create-assessment-page {
+    max-width: 1050px;
+    margin: 40px auto 65px;
+    padding: 20px;
+    color: #263653;
+}
+
+/* HERO */
+
+.assessment-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #172554, #3155d9, #7863df);
+    color: white;
+    margin-bottom: 25px;
+    box-shadow: 0 12px 30px rgba(49, 85, 217, .14);
+}
+
+.assessment-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: -65px;
+    top: -110px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.15);
+    border-radius: 25px;
+    color: #e0e7ff;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.assessment-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.assessment-hero p {
+    color: #e0e7ff;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+    max-width: 650px;
+}
+
+/* FORM CARD */
+
+.form-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 5px 22px rgba(30,50,100,.045);
+}
+
+.form-heading {
+    margin-bottom: 27px;
+    padding-bottom: 19px;
+    border-bottom: 1px solid #edf0f6;
+}
+
+.form-heading h2 {
+    color: #263b7e;
+    font-size: 20px;
+    margin: 0 0 7px;
+}
+
+.form-heading p {
+    color: #8994a8;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* ERROR SUMMARY */
+
+.error-summary {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    padding: 16px 19px;
+    border-radius: 11px;
+    margin-bottom: 23px;
+    font-size: 13px;
+}
+
+.error-summary ul {
+    margin: 10px 0 0;
+    padding-left: 20px;
+}
+
+.error-summary li {
+    margin-bottom: 5px;
+}
+
+/* FORM FIELDS */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+}
+
+.form-group {
+    min-width: 0;
+    margin-bottom: 21px;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: block;
+    color: #435071;
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 9px;
+}
+
+.required {
+    color: #e11d48;
+}
+
+.form-group input:not([type="checkbox"]),
+.form-group select,
+.form-group textarea {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid #dfe5f0;
+    border-radius: 10px;
+    background: #fafbff;
+    color: #34446e;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+    transition: .2s;
+}
+
+.form-group textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #6555d7;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(101,85,215,.10);
+}
+
+.form-group input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    accent-color: #4f46e5;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.form-group small {
+    display: block;
+    color: #8994a8;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 7px;
+}
+
+.field-error {
+    color: #dc2626;
+    font-size: 11px;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+.form-group .errorlist {
+    color: #dc2626;
+    font-size: 11px;
+    padding-left: 18px;
+    margin: 6px 0;
+}
+
+/* CHECKBOX */
+
+.checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: #f7f8ff;
+    border: 1px solid #e5e8f5;
+    padding: 13px 15px;
+    border-radius: 10px;
+}
+
+.checkbox-field label {
+    margin: 0;
+    cursor: pointer;
+}
+
+/* BUTTONS */
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 22px;
+    margin-top: 8px;
+    border-top: 1px solid #edf0f6;
+}
+
+.submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 23px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #4338ca, #7655e8);
+    color: white;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(67,56,202,.22);
+}
+
+.cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    border: 1px solid #dce2ec;
+    border-radius: 10px;
+    background: #f8faff;
+    color: #526078 !important;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 750;
+    transition: .2s;
+}
+
+.cancel-btn:hover {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+}
+
+/* INFORMATION */
+
+.info-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 16px;
+    margin-top: 23px;
+    border: 1px solid #dbeafe;
+    border-radius: 11px;
+    background: #eff6ff;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.info-note i {
+    color: #3155d9;
+    font-size: 17px;
+    margin-top: 2px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 650px) {
+    .create-assessment-page {
+        padding: 13px;
+        margin-top: 22px;
+    }
+
+    .assessment-hero {
+        padding: 27px 21px;
+    }
+
+    .assessment-hero h1 {
+        font-size: 24px;
+    }
+
+    .form-card {
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full-width {
+        grid-column: auto;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .submit-btn,
+    .cancel-btn {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="create-assessment-page">
+
+    <!-- HERO -->
+
+    <section class="assessment-hero">
+        <div class="hero-content">
+
+            <span class="hero-label">
+                JOBCONNECT · RECRUITMENT MANAGEMENT
+            </span>
+
+            <h1>Create New Assessment</h1>
+
+            <p>
+                Design job-specific assessments, configure test duration
+                and prepare candidates for technical evaluation.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- FORM -->
+
+    <section class="form-card">
+
+        <div class="form-heading">
+            <h2>Assessment Information</h2>
+
+            <p>
+                Enter the assessment details and configure its availability.
+            </p>
+        </div>
+
+        <form method="POST" novalidate>
+
+            {% csrf_token %}
+
+            {% if form.errors %}
+
+                <div class="error-summary">
+
+                    <strong>
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        Please correct the following errors:
+                    </strong>
+
+                    <ul>
+
+                        {% for field in form %}
+
+                            {% for error in field.errors %}
+                                <li>{{ field.label }}: {{ error }}</li>
+                            {% endfor %}
+
+                        {% endfor %}
+
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+
+                    </ul>
+
+                </div>
+
+            {% endif %}
+
+            <div class="form-grid">
+
+                {% for field in form %}
+
+                    <div class="form-group
+                        {% if field.name == 'description' or field.name == 'job' %}
+                            full-width
+                        {% endif %}">
+
+                        {% if field.name == 'is_active' %}
+
+                            <div class="checkbox-field">
+
+                                {{ field }}
+
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+
+                                    {% if field.field.required %}
+                                        <span class="required">*</span>
+                                    {% endif %}
+                                </label>
+
+                            </div>
+
+                        {% else %}
+
+                            <label for="{{ field.id_for_label }}">
+
+                                {{ field.label }}
+
+                                {% if field.field.required %}
+                                    <span class="required">*</span>
+                                {% endif %}
+
+                            </label>
+
+                            {{ field }}
+
+                        {% endif %}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="field-error">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="submit-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Create Assessment
+                </button>
+
+                <a href="{% url 'assessments:recruiter_list' %}"
+                   class="cancel-btn">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+        <div class="info-note">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <div>
+                <strong>Important:</strong>
+                After creating the assessment, you can add multiple-choice
+                questions with four options and one correct answer.
+                Candidates can attend the assessment only when it is active
+                and within its configured availability period.
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

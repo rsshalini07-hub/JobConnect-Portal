@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Company Verification | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.verification-page {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 20px;
+    color: #263653;
+}
+
+.verification-hero {
+    background: linear-gradient(120deg, #172554, #3155d9, #7658df);
+    padding: 38px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.verification-hero h1 {
+    color: white;
+    font-size: 29px;
+    margin: 12px 0;
+}
+
+.verification-hero p {
+    color: #e0e7ff;
+    line-height: 1.7;
+}
+
+.verification-card {
+    background: white;
+    border: 1px solid #e7ebf4;
+    border-radius: 17px;
+    padding: 30px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.05);
+}
+
+.section-title {
+    color: #263b7e;
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.section-subtitle {
+    color: #8994a8;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 19px;
+}
+
+.form-field.full {
+    grid-column: 1 / -1;
+}
+
+.form-field label {
+    display: block;
+    color: #405071;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-field input,
+.form-field textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dfe5f0;
+    border-radius: 10px;
+    background: #f9faff;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: #536be0;
+    box-shadow: 0 0 0 3px rgba(83,107,224,.1);
+}
+
+.errorlist {
+    color: #dc2626;
+    font-size: 12px;
+    padding-left: 17px;
+}
+
+.submit-btn {
+    margin-top: 25px;
+    padding: 14px 25px;
+    background: linear-gradient(110deg, #3155d9, #7658df);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    opacity: .92;
+    transform: translateY(-2px);
+}
+
+.status-box {
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.status-pending {
+    background: #fff7e6;
+    color: #a16207;
+}
+
+.status-approved {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.status-rejected {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.document-link {
+    color: #3155d9;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.message-box {
+    padding: 13px;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+@media(max-width: 650px) {
+    .verification-page {
+        padding: 12px;
+    }
+
+    .verification-hero {
+        padding: 25px;
+    }
+
+    .verification-hero h1 {
+        font-size: 24px;
+    }
+
+    .verification-card {
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-field.full {
+        grid-column: auto;
+    }
+}
+</style>
+
+<div class="verification-page">
+
+    <section class="verification-hero">
+        <span>JOBCONNECT · RECRUITER TRUST CENTER</span>
+        <h1>Company Verification</h1>
+        <p>
+            Submit your company information and registration document
+            to establish your company's identity on JobConnect.
+        </p>
+    </section>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-box">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if verification %}
+
+        <div class="verification-card">
+
+            <h2 class="section-title">Verification Status</h2>
+
+            <div class="status-box
+                {% if verification.status == 'Approved' %}
+                    status-approved
+                {% elif verification.status == 'Rejected' %}
+                    status-rejected
+                {% else %}
+                    status-pending
+                {% endif %}">
+
+                <strong>{{ verification.status }}</strong>
+
+                {% if verification.status == "Pending" %}
+                    <p>Your company details are waiting for admin review.</p>
+                {% elif verification.status == "Approved" %}
+                    <p>Your company verification has been approved.</p>
+                {% else %}
+                    <p>Your company verification was rejected.</p>
+                {% endif %}
+
+            </div>
+
+            {% if verification.admin_remarks %}
+                <p><strong>Admin Remarks:</strong></p>
+                <p>{{ verification.admin_remarks }}</p>
+            {% endif %}
+
+            {% if verification.company_document %}
+                <p style="margin-top:15px;">
+                    <strong>Submitted Document:</strong>
+                    <a class="document-link"
+                       href="{{ verification.company_document.url }}"
+                       target="_blank">
+                        View Document
+                    </a>
+                </p>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+    {% if not verification or verification.status != "Approved" %}
+
+        <div class="verification-card">
+
+            <h2 class="section-title">
+                Company Information
+            </h2>
+
+            <p class="section-subtitle">
+                Enter accurate company details and upload your registration proof.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="form-grid">
+
+                    {% for field in form %}
+
+                        <div class="form-field
+                            {% if field.name == 'address' or field.name == 'company_document' %}
+                                full
+                            {% endif %}">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small>{{ field.help_text }}</small>
+                            {% endif %}
+
+                            {{ field.errors }}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Submit for Verification →
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

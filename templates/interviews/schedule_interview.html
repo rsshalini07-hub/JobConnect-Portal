@@ -1,0 +1,556 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Interview | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.schedule-page {
+    max-width: 1050px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+.schedule-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #172554, #3155d9, #7863df);
+    color: white;
+    margin-bottom: 25px;
+}
+
+.schedule-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.10);
+    border-radius: 50%;
+    right: -60px;
+    top: -110px;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.15);
+    border-radius: 25px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+}
+
+.schedule-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.schedule-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.candidate-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: white;
+    padding: 23px;
+    border: 1px solid #e7ebf4;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+}
+
+.candidate-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #e9edff;
+    color: #3155d9;
+    font-size: 22px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.candidate-info h3 {
+    margin: 0 0 6px;
+    color: #263b7e;
+    font-size: 17px;
+}
+
+.candidate-info p {
+    margin: 3px 0;
+    color: #8490a5;
+    font-size: 13px;
+}
+
+.candidate-tag {
+    margin-left: auto;
+    background: #eaf2ff;
+    color: #3155d9;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.form-card {
+    background: white;
+    border: 1px solid #e7ebf4;
+    border-radius: 17px;
+    padding: 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 7px;
+}
+
+.section-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #edf1ff;
+    color: #3155d9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.section-heading h2 {
+    color: #263b7e;
+    font-size: 18px;
+    margin: 0;
+}
+
+.section-description {
+    color: #8994a8;
+    font-size: 12px;
+    margin: 0 0 23px 50px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+.form-group label {
+    display: block;
+    color: #465675;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dce2ee;
+    border-radius: 10px;
+    background: #fbfcff;
+    color: #34446e;
+    font-size: 13px;
+    box-sizing: border-box;
+    transition: .2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #536de0;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(83,109,224,.10);
+}
+
+.form-group textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.form-group .helptext {
+    display: block;
+    color: #929db0;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.field-error {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.error-summary {
+    padding: 14px 17px;
+    border-radius: 10px;
+    background: #fff1f1;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.alert {
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin-bottom: 17px;
+    font-size: 13px;
+}
+
+.alert-success {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.alert-error,
+.alert-danger {
+    background: #fff1f1;
+    color: #b91c1c;
+}
+
+.alert-warning {
+    background: #fff7e6;
+    color: #a16207;
+}
+
+.alert-info {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+.save-btn {
+    border: none;
+    padding: 14px 27px;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #3155d9, #7863df);
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.save-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px rgba(49,85,217,.25);
+}
+
+.cancel-btn {
+    display: inline-block;
+    padding: 13px 23px;
+    border-radius: 10px;
+    border: 1px solid #dce2ee;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    background: white;
+}
+
+.cancel-btn:hover {
+    background: #f8faff;
+}
+
+.required-note {
+    color: #929db0;
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+@media(max-width: 650px) {
+    .schedule-page {
+        padding: 12px;
+    }
+
+    .schedule-hero {
+        padding: 27px 22px;
+    }
+
+    .schedule-hero h1 {
+        font-size: 24px;
+    }
+
+    .candidate-card {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        padding: 18px;
+    }
+
+    .candidate-tag {
+        margin-left: 0;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .form-card {
+        padding: 19px;
+    }
+
+    .section-description {
+        margin-left: 0;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .save-btn,
+    .cancel-btn {
+        text-align: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="schedule-page">
+
+    <section class="schedule-hero">
+        <span class="hero-label">JOBCONNECT · RECRUITMENT MANAGEMENT</span>
+
+        <h1>
+            {% if edit_mode %}Edit Interview{% else %}Schedule Interview{% endif %}
+        </h1>
+
+        <p>
+            Plan interviews, coordinate with candidates and manage
+            your recruitment process professionally.
+        </p>
+    </section>
+
+    <section class="candidate-card">
+
+        <div class="candidate-avatar">
+            {{ application.candidate.get_full_name|default:application.candidate.username|first|upper }}
+        </div>
+
+        <div class="candidate-info">
+            <h3>
+                {{ application.candidate.get_full_name|default:application.candidate.username }}
+            </h3>
+
+            <p>{{ application.candidate.email }}</p>
+
+            <p>
+                Position: {{ application.job.title }}
+            </p>
+        </div>
+
+        <span class="candidate-tag">SHORTLISTED CANDIDATE</span>
+
+    </section>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="error-summary">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="form-card">
+
+            <div class="section-heading">
+                <div class="section-icon">01</div>
+                <h2>Interview Details</h2>
+            </div>
+
+            <p class="section-description">
+                Select the interview round and schedule the meeting.
+            </p>
+
+            {% for field in form %}
+                {% if field.name == "interview_round" or field.name == "scheduled_at" or field.name == "mode" %}
+
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="helptext">{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                {% endif %}
+            {% endfor %}
+
+        </section>
+
+        <section class="form-card">
+
+            <div class="section-heading">
+                <div class="section-icon">02</div>
+                <h2>Meeting Information</h2>
+            </div>
+
+            <p class="section-description">
+                Add the meeting link or interview venue details.
+            </p>
+
+            <div class="form-grid">
+
+                {% for field in form %}
+                    {% if field.name == "meeting_link" or field.name == "location" %}
+
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small class="helptext">{{ field.help_text }}</small>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                    {% endif %}
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <section class="form-card">
+
+            <div class="section-heading">
+                <div class="section-icon">03</div>
+                <h2>Interviewer Information</h2>
+            </div>
+
+            <p class="section-description">
+                Specify who will conduct the interview.
+            </p>
+
+            {% for field in form %}
+                {% if field.name == "interviewer_name" %}
+
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                {% endif %}
+            {% endfor %}
+
+        </section>
+
+        <section class="form-card">
+
+            <div class="section-heading">
+                <div class="section-icon">04</div>
+                <h2>Additional Instructions</h2>
+            </div>
+
+            <p class="section-description">
+                Provide preparation instructions and internal notes.
+            </p>
+
+            {% for field in form %}
+                {% if field.name == "instructions" or field.name == "notes" %}
+
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                {% endif %}
+            {% endfor %}
+
+        </section>
+
+        <div class="form-actions">
+
+            <a href="{% url 'interviews:recruiter_interviews' %}"
+               class="cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="save-btn">
+                {% if edit_mode %}Update Interview{% else %}Save Interview{% endif %}
+            </button>
+
+        </div>
+
+        <p class="required-note">
+            Please check the interview date, time and meeting information before saving.
+        </p>
+
+    </form>
+
+</div>
+
+{% endblock %}

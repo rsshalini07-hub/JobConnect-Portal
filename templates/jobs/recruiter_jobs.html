@@ -1,0 +1,1066 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Jobs | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.manage-jobs {
+    max-width: 1280px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #24304b;
+}
+
+/* HERO */
+.manage-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 42px;
+    border-radius: 24px;
+    background: linear-gradient(120deg, #101c4b, #293c91, #6356d9);
+    color: white;
+    margin-bottom: 28px;
+    box-shadow: 0 15px 35px rgba(41,60,145,.17);
+}
+
+.manage-hero::before,
+.manage-hero::after {
+    content: "";
+    position: absolute;
+    border: 35px solid rgba(255,255,255,.07);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.manage-hero::before {
+    width: 220px;
+    height: 220px;
+    right: -70px;
+    top: -125px;
+}
+
+.manage-hero::after {
+    width: 130px;
+    height: 130px;
+    right: 150px;
+    bottom: -115px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+}
+
+.hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.14);
+    color: #e0e7ff;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1px;
+    margin-bottom: 17px;
+}
+
+.hero-content h1 {
+    color: white;
+    font-size: 32px;
+    font-weight: 850;
+    margin: 0 0 11px;
+}
+
+.hero-content p {
+    color: #dbe4ff;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.hero-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 26px;
+}
+
+.hero-note {
+    color: #e0e7ff;
+    font-size: 12px;
+}
+
+.post-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background: white;
+    color: #293c91 !important;
+    padding: 13px 21px;
+    border-radius: 11px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .25s;
+}
+
+.post-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(0,0,0,.18);
+}
+
+/* STATISTICS */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 17px;
+    margin-bottom: 34px;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 17px;
+    padding: 23px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.035);
+    transition: .25s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 13px 28px rgba(30,50,100,.09);
+}
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.stat-icon {
+    width: 47px;
+    height: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 19px;
+}
+
+.stat-total .stat-icon {
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.stat-active .stat-icon {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.stat-inactive .stat-icon {
+    background: #fff1f2;
+    color: #e11d48;
+}
+
+.stat-applications .stat-icon {
+    background: #f3e8ff;
+    color: #9333ea;
+}
+
+.stat-number {
+    font-size: 31px;
+    font-weight: 850;
+    color: #263b7e;
+    margin: 17px 0 4px;
+}
+
+.stat-label {
+    font-size: 12px;
+    font-weight: 650;
+    color: #8490a5;
+}
+
+.stat-decoration {
+    position: absolute;
+    right: -17px;
+    bottom: -25px;
+    font-size: 82px;
+    opacity: .035;
+    pointer-events: none;
+}
+
+/* SECTION */
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 19px;
+}
+
+.section-heading h2 {
+    color: #263b7e;
+    font-size: 22px;
+    font-weight: 850;
+    margin: 0;
+}
+
+.section-heading p {
+    color: #8b96aa;
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+/* FILTER */
+.filter-panel {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px;
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 15px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 16px rgba(30,50,100,.025);
+}
+
+.search-box {
+    flex: 1;
+    position: relative;
+    min-width: 180px;
+}
+
+.search-box i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #929db1;
+}
+
+.search-box input,
+.status-filter {
+    width: 100%;
+    height: 46px;
+    border: 1px solid #e4e9f2;
+    background: #f8faff;
+    border-radius: 10px;
+    outline: none;
+    font-size: 13px;
+    color: #34446b;
+    box-sizing: border-box;
+}
+
+.search-box input {
+    padding: 0 15px 0 43px;
+}
+
+.status-filter {
+    width: 185px;
+    padding: 0 13px;
+    cursor: pointer;
+}
+
+.search-box input:focus,
+.status-filter:focus {
+    border-color: #6676e8;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102,118,232,.10);
+}
+
+/* JOB CARD */
+.job-card {
+    position: relative;
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 19px;
+    padding: 25px;
+    margin-bottom: 18px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.035);
+    transition: .25s;
+}
+
+.job-card:hover {
+    transform: translateY(-4px);
+    border-color: #c8d0fa;
+    box-shadow: 0 13px 30px rgba(49,65,150,.085);
+}
+
+.job-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.job-identity {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.job-logo {
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 17px;
+    background: linear-gradient(135deg,#e9edff,#e9e3ff);
+    color: #4c4cc7;
+    font-size: 23px;
+}
+
+.job-title {
+    color: #25376f;
+    font-size: 19px;
+    font-weight: 850;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.job-company {
+    color: #77839b;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.8;
+}
+
+.job-company i {
+    color: #6676df;
+    margin-right: 5px;
+}
+
+.job-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.job-status.active {
+    background: #e5f9ec;
+    color: #168047;
+}
+
+.job-status.inactive {
+    background: #fff0f1;
+    color: #c52d4d;
+}
+
+/* JOB META */
+.job-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 23px;
+    padding: 18px 0;
+    border-top: 1px solid #eff1f7;
+    border-bottom: 1px solid #eff1f7;
+}
+
+.meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f7f8fd;
+    color: #66728b;
+    padding: 10px 13px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.meta-item i {
+    color: #6676df;
+}
+
+.meta-item strong {
+    color: #33477f;
+}
+
+/* FOOTER AND ACTIONS */
+.job-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.job-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.edit-btn {
+    background: #eef2ff;
+    color: #4338ca;
+    border-color: #d8ddff;
+}
+
+.edit-btn:hover {
+    background: #4338ca;
+    color: white;
+}
+
+.applicants-btn {
+    background: #e9fbf3;
+    color: #087b58;
+    border-color: #c6f0df;
+}
+
+.applicants-btn:hover {
+    background: #087b58;
+    color: white;
+}
+
+.delete-btn {
+    background: #fff0f1;
+    color: #c52d4d;
+    border-color: #ffd9de;
+}
+
+.delete-btn:hover {
+    background: #c52d4d;
+    color: white;
+}
+
+.toggle-form {
+    margin: 0;
+}
+
+.toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.toggle-btn:hover {
+    transform: translateY(-2px);
+}
+
+.toggle-btn.activate {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.toggle-btn.deactivate {
+    background: #fff4e8;
+    color: #c25b16;
+}
+
+/* EMPTY STATES */
+.empty-state,
+.no-results {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 18px;
+    padding: 48px 22px;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef2ff;
+    color: #6676df;
+    border-radius: 23px;
+    font-size: 30px;
+}
+
+.empty-state h3,
+.no-results h3 {
+    color: #293b70;
+    font-size: 19px;
+    font-weight: 850;
+    margin: 0 0 9px;
+}
+
+.empty-state p,
+.no-results p {
+    color: #8792a6;
+    font-size: 13px;
+    margin: 0 0 20px;
+}
+
+.no-results {
+    display: none;
+}
+
+/* RESPONSIVE */
+@media(max-width: 950px) {
+    .stats-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width: 650px) {
+    .manage-jobs {
+        padding: 13px;
+        margin: 20px auto;
+    }
+
+    .manage-hero {
+        padding: 27px 22px;
+    }
+
+    .hero-content h1 {
+        font-size: 25px;
+    }
+
+    .hero-bottom {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .post-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-number {
+        font-size: 24px;
+    }
+
+    .filter-panel {
+        flex-direction: column;
+    }
+
+    .search-box,
+    .status-filter {
+        width: 100%;
+    }
+
+    .job-card {
+        padding: 18px;
+    }
+
+    .job-top {
+        flex-direction: column;
+    }
+
+    .job-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .job-actions {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .action-btn {
+        box-sizing: border-box;
+    }
+
+    .toggle-form,
+    .toggle-btn {
+        width: 100%;
+    }
+}
+
+@media(max-width: 380px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .job-identity {
+        align-items: flex-start;
+    }
+
+    .job-logo {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+    }
+
+    .job-actions {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+
+<div class="manage-jobs">
+
+    <!-- PREMIUM HERO -->
+    <section class="manage-hero">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                <i class="fa-solid fa-chart-line"></i>
+                RECRUITMENT MANAGEMENT
+            </span>
+
+            <h1>Manage Your Jobs</h1>
+
+            <p>
+                Take control of your recruitment process.
+                Track job performance, manage applications
+                and connect with talented candidates.
+            </p>
+
+            <div class="hero-bottom">
+
+                <span class="hero-note">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Your recruitment workspace
+                </span>
+
+                <a href="{% url 'jobs:post_job' %}" class="post-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Post New Job
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+    <div class="stats-grid">
+
+        <div class="stat-card stat-total">
+
+            <div class="stat-top">
+                <span class="stat-label">Total Postings</span>
+
+                <div class="stat-icon">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+            </div>
+
+            <div class="stat-number">{{ jobs|length }}</div>
+            <div class="stat-label">All published opportunities</div>
+
+            <i class="fa-solid fa-briefcase stat-decoration"></i>
+
+        </div>
+
+
+        <div class="stat-card stat-active">
+
+            <div class="stat-top">
+                <span class="stat-label">Active Jobs</span>
+
+                <div class="stat-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+
+            <div class="stat-number">{{ active_jobs_count }}</div>
+            <div class="stat-label">Visible to candidates</div>
+
+            <i class="fa-solid fa-circle-check stat-decoration"></i>
+
+        </div>
+
+
+        <div class="stat-card stat-inactive">
+
+            <div class="stat-top">
+                <span class="stat-label">Inactive Jobs</span>
+
+                <div class="stat-icon">
+                    <i class="fa-solid fa-circle-pause"></i>
+                </div>
+            </div>
+
+            <div class="stat-number">{{ inactive_jobs_count }}</div>
+            <div class="stat-label">Currently hidden jobs</div>
+
+            <i class="fa-solid fa-circle-pause stat-decoration"></i>
+
+        </div>
+
+
+        <div class="stat-card stat-applications">
+
+            <div class="stat-top">
+                <span class="stat-label">Total Applications</span>
+
+                <div class="stat-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+
+            <div class="stat-number">{{ total_applications }}</div>
+            <div class="stat-label">Applications received</div>
+
+            <i class="fa-solid fa-users stat-decoration"></i>
+
+        </div>
+
+    </div>
+
+
+    <!-- JOB LIST HEADING -->
+    <div class="section-heading">
+
+        <div>
+            <h2>
+                <i class="fa-solid fa-layer-group"></i>
+                Your Job Postings
+            </h2>
+
+            <p>
+                Review and manage all your recruitment opportunities.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+    <div class="filter-panel">
+
+        <div class="search-box">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="text"
+                id="jobSearch"
+                placeholder="Search job title, company or location..."
+                aria-label="Search jobs"
+            >
+
+        </div>
+
+        <select
+            id="statusFilter"
+            class="status-filter"
+            aria-label="Filter job status"
+        >
+            <option value="all">All Job Status</option>
+            <option value="active">Active Jobs</option>
+            <option value="inactive">Inactive Jobs</option>
+        </select>
+
+    </div>
+
+
+    <!-- JOB CARDS -->
+    <div id="jobList">
+
+        {% for job in jobs %}
+
+            <article
+                class="job-card"
+                data-title="{{ job.title|lower }}"
+                data-company="{{ job.company_name|lower }}"
+                data-location="{{ job.location|lower }}"
+                data-status="{% if job.is_active %}active{% else %}inactive{% endif %}"
+            >
+
+                <div class="job-top">
+
+                    <div class="job-identity">
+
+                        <div class="job-logo">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+
+                        <div>
+
+                            <h3 class="job-title">
+                                {{ job.title }}
+                            </h3>
+
+                            <p class="job-company">
+                                <i class="fa-solid fa-building"></i>
+                                {{ job.company_name }}
+
+                                &nbsp; · &nbsp;
+
+                                <i class="fa-solid fa-location-dot"></i>
+                                {{ job.location }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    {% if job.is_active %}
+
+                        <span class="job-status active">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Active
+                        </span>
+
+                    {% else %}
+
+                        <span class="job-status inactive">
+                            <i class="fa-solid fa-circle-pause"></i>
+                            Inactive
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- JOB DETAILS -->
+                <div class="job-meta">
+
+                    <div class="meta-item">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>{{ job.job_type }}</span>
+                    </div>
+
+                    <div class="meta-item">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <span>{{ job.experience }}</span>
+                    </div>
+
+                    <div class="meta-item">
+                        <i class="fa-solid fa-users"></i>
+                        <span>
+                            <strong>{{ job.applications.count }}</strong>
+                            Applications
+                        </span>
+                    </div>
+
+                    <div class="meta-item">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <span>
+                            Posted {{ job.created_at|date:"d M Y" }}
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+                <div class="job-footer">
+
+                    <div class="job-actions">
+
+                        <a
+                            href="{% url 'jobs:edit_job' job.id %}"
+                            class="action-btn edit-btn"
+                        >
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            Edit
+                        </a>
+
+                        <a
+                            href="{% url 'jobs:recruiter_applicants' job.id %}"
+                            class="action-btn applicants-btn"
+                        >
+                            <i class="fa-solid fa-users"></i>
+                            Applicants
+                        </a>
+
+                        <a
+                            href="{% url 'jobs:delete_job' job.id %}"
+                            class="action-btn delete-btn"
+                        >
+                            <i class="fa-solid fa-trash"></i>
+                            Delete
+                        </a>
+
+                    </div>
+
+
+                    <!-- ACTIVATE / DEACTIVATE -->
+                    <form
+                        method="POST"
+                        action="{% url 'jobs:toggle_job_status' job.id %}"
+                        class="toggle-form"
+                        onsubmit="return confirm('{% if job.is_active %}Are you sure you want to deactivate this job? Candidates will no longer see it.{% else %}Are you sure you want to activate this job? Candidates will be able to see it.{% endif %}');"
+                    >
+
+                        {% csrf_token %}
+
+                        {% if job.is_active %}
+
+                            <button
+                                type="submit"
+                                class="toggle-btn deactivate"
+                            >
+                                <i class="fa-solid fa-toggle-on"></i>
+                                Deactivate Job
+                            </button>
+
+                        {% else %}
+
+                            <button
+                                type="submit"
+                                class="toggle-btn activate"
+                            >
+                                <i class="fa-solid fa-toggle-off"></i>
+                                Activate Job
+                            </button>
+
+                        {% endif %}
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+
+                <h3>No Job Postings Yet</h3>
+
+                <p>
+                    You haven't posted any jobs yet.
+                    Create your first opportunity and start receiving applications.
+                </p>
+
+                <a href="{% url 'jobs:post_job' %}" class="post-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Create Your First Job
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- NO SEARCH RESULTS -->
+    <div class="no-results" id="noResults">
+
+        <div class="empty-icon">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+
+        <h3>No Matching Jobs Found</h3>
+
+        <p>
+            Try another keyword or choose a different job status.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("jobSearch");
+    const statusFilter = document.getElementById("statusFilter");
+    const jobCards = document.querySelectorAll(".job-card");
+    const noResults = document.getElementById("noResults");
+
+    function filterJobs() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const statusValue = statusFilter.value;
+
+        let visibleCount = 0;
+
+        jobCards.forEach(function (card) {
+
+            const title = card.dataset.title || "";
+            const company = card.dataset.company || "";
+            const location = card.dataset.location || "";
+            const status = card.dataset.status || "";
+
+            const matchesSearch =
+                title.includes(searchValue) ||
+                company.includes(searchValue) ||
+                location.includes(searchValue);
+
+            const matchesStatus =
+                statusValue === "all" ||
+                status === statusValue;
+
+            const shouldShow = matchesSearch && matchesStatus;
+
+            card.style.display = shouldShow ? "" : "none";
+
+            if (shouldShow) {
+                visibleCount++;
+            }
+
+        });
+
+        noResults.style.display =
+            jobCards.length > 0 && visibleCount === 0
+                ? "block"
+                : "none";
+
+    }
+
+    searchInput.addEventListener("input", filterJobs);
+    statusFilter.addEventListener("change", filterJobs);
+
+});
+</script>
+
+{% endblock %}

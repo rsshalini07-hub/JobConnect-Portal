@@ -1,0 +1,668 @@
+{% extends "base.html" %}
+
+{% block title %}My Assessments | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.assessment-dashboard {
+    max-width: 1250px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+.assessment-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 40px;
+    border-radius: 23px;
+    background: linear-gradient(120deg, #172554, #3730a3, #7655e8);
+    color: white;
+    margin-bottom: 28px;
+    box-shadow: 0 14px 35px rgba(55,48,163,.15);
+}
+
+.assessment-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: -65px;
+    top: -110px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.15);
+    border-radius: 30px;
+    color: #e0e7ff;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+}
+
+.assessment-hero h1 {
+    color: white;
+    font-size: 31px;
+    margin: 0 0 10px;
+}
+
+.assessment-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+    max-width: 650px;
+}
+
+.hero-actions {
+    margin-top: 25px;
+}
+
+.create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 21px;
+    border-radius: 10px;
+    background: white;
+    color: #3730a3 !important;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.create-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.16);
+}
+
+/* SUMMARY */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 17px;
+    margin-bottom: 32px;
+}
+
+.summary-card {
+    position: relative;
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 16px;
+    padding: 23px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+    overflow: hidden;
+}
+
+.summary-card span {
+    color: #8490a5;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.summary-card h2 {
+    color: #293f91;
+    font-size: 30px;
+    margin: 12px 0 0;
+}
+
+.summary-card small {
+    display: block;
+    color: #9aa4b6;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.summary-icon {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #eef2ff;
+    font-size: 20px;
+}
+
+.summary-card.active-card .summary-icon {
+    background: #dcfce7;
+}
+
+.summary-card.inactive-card .summary-icon {
+    background: #fff1f2;
+}
+
+/* SECTION */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    color: #263b7e;
+    font-size: 22px;
+    margin: 0 0 6px;
+}
+
+.section-heading p {
+    color: #8994a8;
+    font-size: 12px;
+    margin: 0;
+}
+
+.count-badge {
+    padding: 9px 14px;
+    border-radius: 25px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* ASSESSMENT CARD */
+
+.assessment-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 18px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+    transition: .25s;
+}
+
+.assessment-card:hover {
+    transform: translateY(-4px);
+    border-color: #c7d2fe;
+    box-shadow: 0 12px 27px rgba(49,65,150,.08);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.assessment-identity {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+}
+
+.assessment-icon {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg,#e0e7ff,#ede9fe);
+    font-size: 25px;
+}
+
+.assessment-identity h3 {
+    color: #253b80;
+    font-size: 19px;
+    margin: 0 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.assessment-identity p {
+    color: #7b879c;
+    font-size: 12px;
+    margin: 0;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.status-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-inactive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* DETAILS */
+
+.assessment-description {
+    color: #7b879c;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 18px 0;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 12px;
+    padding: 19px 0;
+    border-top: 1px solid #edf0f6;
+    border-bottom: 1px solid #edf0f6;
+    margin-top: 20px;
+}
+
+.detail-box {
+    background: #f8f9fd;
+    border: 1px solid #edf0f6;
+    border-radius: 10px;
+    padding: 14px;
+    min-width: 0;
+}
+
+.detail-box span {
+    display: block;
+    color: #8994a8;
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.detail-box strong {
+    color: #34446e;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.schedule-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 17px;
+    color: #7b879c;
+    font-size: 11px;
+}
+
+.schedule-info strong {
+    color: #34446e;
+}
+
+/* ACTIONS */
+
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.question-btn {
+    background: #eef2ff;
+    color: #4338ca !important;
+    border: 1px solid #dce4ff;
+}
+
+.question-btn:hover {
+    background: #4338ca;
+    color: white !important;
+}
+
+.results-btn {
+    background: #ecfdf5;
+    color: #047857 !important;
+    border: 1px solid #bbf7d0;
+}
+
+.results-btn:hover {
+    background: #047857;
+    color: white !important;
+}
+
+/* EMPTY */
+
+.empty-state {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 18px;
+    padding: 50px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef2ff;
+    border-radius: 20px;
+    font-size: 30px;
+}
+
+.empty-state h3 {
+    color: #293e7d;
+    font-size: 19px;
+    margin: 0 0 9px;
+}
+
+.empty-state p {
+    color: #8994a8;
+    font-size: 13px;
+    margin: 0 0 20px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+    .details-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .assessment-dashboard {
+        padding: 12px;
+    }
+
+    .assessment-hero {
+        padding: 27px 21px;
+    }
+
+    .assessment-hero h1 {
+        font-size: 24px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .assessment-card {
+        padding: 18px;
+    }
+
+    .details-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .card-actions {
+        flex-direction: column;
+    }
+
+    .card-actions .action-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="assessment-dashboard">
+
+    <!-- HERO -->
+
+    <section class="assessment-hero">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                JOBCONNECT · RECRUITMENT MANAGEMENT
+            </span>
+
+            <h1>Assessment Management</h1>
+
+            <p>
+                Create job assessments, organize questions,
+                evaluate candidate performance and monitor assessment results.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{% url 'assessments:create_assessment' %}"
+                   class="create-btn">
+                    + Create New Assessment
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SUMMARY -->
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+
+            <span>Total Assessments</span>
+
+            <div class="summary-icon">📝</div>
+
+            <h2>{{ assessments|length }}</h2>
+
+            <small>Assessments created by you</small>
+
+        </div>
+
+
+        <div class="summary-card active-card">
+
+            <span>Active Assessments</span>
+
+            <div class="summary-icon">✓</div>
+
+            <h2>{{ active_assessments_count }}</h2>
+
+            <small>Currently enabled assessments</small>
+
+        </div>
+
+
+        <div class="summary-card inactive-card">
+
+            <span>Inactive Assessments</span>
+
+            <div class="summary-icon">⏸</div>
+
+            <h2>{{ inactive_assessments_count }}</h2>
+
+            <small>Currently disabled assessments</small>
+
+        </div>
+
+    </section>
+
+
+    <!-- ASSESSMENT LIST -->
+
+    <div class="section-heading">
+
+        <div>
+            <h2>Your Assessments</h2>
+            <p>Manage questions and review candidate results.</p>
+        </div>
+
+        <span class="count-badge">
+            {{ assessments|length }} Assessment(s)
+        </span>
+
+    </div>
+
+
+    {% for assessment in assessments %}
+
+        <article class="assessment-card">
+
+            <div class="card-top">
+
+                <div class="assessment-identity">
+
+                    <div class="assessment-icon">📋</div>
+
+                    <div>
+
+                        <h3>{{ assessment.title }}</h3>
+
+                        <p>
+                            <strong>{{ assessment.job.title }}</strong>
+                            &nbsp; · &nbsp;
+                            {{ assessment.job.company_name }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                {% if assessment.is_active %}
+
+                    <span class="status-badge status-active">
+                        ● Active
+                    </span>
+
+                {% else %}
+
+                    <span class="status-badge status-inactive">
+                        ● Inactive
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if assessment.description %}
+
+                <p class="assessment-description">
+                    {{ assessment.description|truncatewords:25 }}
+                </p>
+
+            {% endif %}
+
+
+            <div class="details-grid">
+
+                <div class="detail-box">
+                    <span>Duration</span>
+                    <strong>{{ assessment.duration_minutes }} Minutes</strong>
+                </div>
+
+                <div class="detail-box">
+                    <span>Total Marks</span>
+                    <strong>{{ assessment.total_marks }}</strong>
+                </div>
+
+                <div class="detail-box">
+                    <span>Total Questions</span>
+                    <strong>{{ assessment.questions.count }}</strong>
+                </div>
+
+                <div class="detail-box">
+                    <span>Created Date</span>
+                    <strong>{{ assessment.created_at|date:"d M Y" }}</strong>
+                </div>
+
+            </div>
+
+
+            <div class="schedule-info">
+
+                {% if assessment.start_at %}
+                    <span>
+                        Starts:
+                        <strong>{{ assessment.start_at|date:"d M Y, h:i A" }}</strong>
+                    </span>
+                {% endif %}
+
+                {% if assessment.end_at %}
+                    <span>
+                        Ends:
+                        <strong>{{ assessment.end_at|date:"d M Y, h:i A" }}</strong>
+                    </span>
+                {% endif %}
+
+            </div>
+
+
+            <div class="card-actions">
+
+                <a href="{% url 'assessments:add_question' assessment.id %}"
+                   class="action-btn question-btn">
+                    Manage Questions →
+                </a>
+
+                <a href="{% url 'assessments:recruiter_results' assessment.id %}"
+                   class="action-btn results-btn">
+                    View Candidate Results →
+                </a>
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="empty-state">
+
+            <div class="empty-icon">📝</div>
+
+            <h3>No Assessments Created Yet</h3>
+
+            <p>
+                Create your first assessment and start evaluating candidates.
+            </p>
+
+            <a href="{% url 'assessments:create_assessment' %}"
+               class="create-btn">
+                + Create Your First Assessment
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

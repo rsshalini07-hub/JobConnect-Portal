@@ -1,0 +1,986 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Job Recommendations | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.recommend-page {
+    max-width: 1250px;
+    margin: 35px auto 65px;
+    padding: 20px;
+    color: #263653;
+}
+
+.recommend-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 43px;
+    border-radius: 23px;
+    background: linear-gradient(120deg, #101c4b, #3730a3, #7655e8);
+    color: white;
+    margin-bottom: 27px;
+    box-shadow: 0 14px 35px rgba(49, 46, 129, .16);
+}
+
+.recommend-hero::before,
+.recommend-hero::after {
+    content: "";
+    position: absolute;
+    border: 35px solid rgba(255,255,255,.07);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.recommend-hero::before {
+    width: 220px;
+    height: 220px;
+    right: -65px;
+    top: -125px;
+}
+
+.recommend-hero::after {
+    width: 130px;
+    height: 130px;
+    right: 180px;
+    bottom: -115px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 750px;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 15px;
+    border-radius: 25px;
+    background: rgba(255,255,255,.15);
+    color: #e0e7ff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 17px;
+}
+
+.recommend-hero h1 {
+    color: white;
+    font-size: 31px;
+    font-weight: 850;
+    margin: 0 0 12px;
+}
+
+.recommend-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* COMMON CARDS */
+
+.recommend-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 18px;
+    padding: 27px;
+    margin-bottom: 23px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+}
+
+.section-title {
+    color: #293d80;
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.section-description {
+    color: #8994a8;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 22px;
+}
+
+/* RESUME STATUS */
+
+.resume-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px;
+    border-radius: 13px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    margin-bottom: 22px;
+}
+
+.resume-status.no-resume {
+    background: #fff7ed;
+    border-color: #fed7aa;
+}
+
+.resume-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.resume-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 20px;
+}
+
+.no-resume .resume-icon {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.resume-info strong {
+    display: block;
+    color: #166534;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.no-resume .resume-info strong {
+    color: #9a3412;
+}
+
+.resume-info span {
+    display: block;
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.resume-action {
+    display: inline-block;
+    padding: 10px 15px;
+    border-radius: 9px;
+    background: #15803d;
+    color: white !important;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.no-resume .resume-action {
+    background: #c2410c;
+}
+
+/* DETECTED SKILLS */
+
+.detected-section {
+    margin-bottom: 23px;
+}
+
+.detected-heading {
+    color: #405071;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.skill-chip {
+    display: inline-block;
+    padding: 8px 13px;
+    margin: 3px 4px 3px 0;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.resume-chip {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.matched-chip {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.missing-chip {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.no-skills {
+    padding: 13px;
+    border-radius: 10px;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* MANUAL SKILLS FORM */
+
+.skills-form textarea {
+    width: 100%;
+    min-height: 95px;
+    padding: 15px;
+    border: 1px solid #dfe4f0;
+    border-radius: 11px;
+    background: #fafbff;
+    color: #34415f;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    box-sizing: border-box;
+    transition: .2s;
+}
+
+.skills-form textarea:focus {
+    border-color: #6555df;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(101,85,223,.10);
+}
+
+.skills-form textarea::placeholder {
+    color: #a0a9ba;
+}
+
+.form-hint {
+    color: #929db0;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 9px 0 17px;
+}
+
+.recommend-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 23px;
+    background: linear-gradient(110deg, #4338ca, #7655e8);
+    color: white;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.recommend-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px rgba(67,56,202,.22);
+}
+
+/* ERROR MESSAGE */
+
+.resume-error {
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* SUMMARY */
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 32px 0 18px;
+}
+
+.summary-row h2 {
+    color: #293d80;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.result-count {
+    padding: 9px 15px;
+    background: #eef2ff;
+    color: #4338ca;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* JOB CARDS */
+
+.job-recommendation {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.035);
+    transition: .25s;
+}
+
+.job-recommendation:hover {
+    transform: translateY(-3px);
+    border-color: #c9d0ff;
+    box-shadow: 0 10px 25px rgba(49,65,150,.08);
+}
+
+.job-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.job-title {
+    color: #293d80;
+    font-size: 19px;
+    font-weight: 850;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.company-name {
+    color: #8490a5;
+    font-size: 13px;
+}
+
+.match-badge {
+    background: #e8f9ef;
+    color: #15803d;
+    padding: 9px 15px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+/* MATCH PROGRESS */
+
+.match-section {
+    margin: 24px 0;
+}
+
+.match-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #526078;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.match-heading strong {
+    color: #15803d;
+}
+
+.match-track {
+    height: 11px;
+    background: #edf0f6;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.match-progress {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #16a34a, #4ade80);
+    border-radius: 20px;
+    transition: width .8s ease;
+}
+
+/* SKILL GROUP */
+
+.skill-group {
+    margin-top: 18px;
+}
+
+.skill-heading {
+    display: block;
+    color: #66728b;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+/* JOB DETAILS */
+
+.job-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 18px 0;
+    margin-top: 19px;
+    border-top: 1px solid #edf0f6;
+}
+
+.meta-item {
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #f5f6fc;
+    color: #586681;
+    font-size: 11px;
+}
+
+.job-description {
+    color: #7d899e;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 8px 0 19px;
+}
+
+.view-job-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 19px;
+    border-radius: 9px;
+    background: linear-gradient(110deg, #4338ca, #7655e8);
+    color: white !important;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.view-job-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px rgba(67,56,202,.20);
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 17px;
+    padding: 42px 22px;
+    text-align: center;
+    color: #8994a8;
+}
+
+.empty-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 19px;
+    background: #eef2ff;
+    color: #5145cd;
+    font-size: 25px;
+}
+
+.empty-state h3 {
+    color: #34446e;
+    font-size: 18px;
+    margin: 0 0 9px;
+}
+
+.empty-state p {
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* PAGINATION */
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.pagination a {
+    padding: 10px 16px;
+    background: #eef2ff;
+    color: #4338ca;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.pagination span {
+    color: #7b879c;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 650px) {
+    .recommend-page {
+        padding: 12px;
+    }
+
+    .recommend-hero {
+        padding: 29px 22px;
+    }
+
+    .recommend-hero h1 {
+        font-size: 25px;
+    }
+
+    .recommend-card,
+    .job-recommendation {
+        padding: 19px;
+    }
+
+    .job-top {
+        flex-direction: column;
+    }
+
+    .resume-status {
+        align-items: flex-start;
+    }
+
+    .resume-action {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+
+    .recommend-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="recommend-page">
+
+    <!-- HERO -->
+
+    <section class="recommend-hero">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                JOBCONNECT · SMART CAREER MATCHING
+            </span>
+
+            <h1>Discover Jobs That Match Your Skills</h1>
+
+            <p>
+                Explore job opportunities using your uploaded resume.
+                View your skill compatibility, identify missing skills
+                and discover career opportunities that match your profile.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESUME AND SKILLS -->
+
+    <section class="recommend-card">
+
+        <h2 class="section-title">
+            Your Resume & Skills
+        </h2>
+
+        <p class="section-description">
+            Your uploaded resume is automatically analyzed to identify
+            your technical skills and find matching job opportunities.
+        </p>
+
+
+        {% if resume_uploaded %}
+
+            <div class="resume-status">
+
+                <div class="resume-info">
+
+                    <div class="resume-icon">✓</div>
+
+                    <div>
+                        <strong>Resume Uploaded Successfully</strong>
+
+                        <span>
+                            Your resume is available for skill-based job matching.
+                        </span>
+                    </div>
+
+                </div>
+
+                <a href="{% url 'resumes:upload' %}" class="resume-action">
+                    Manage Resume →
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <div class="resume-status no-resume">
+
+                <div class="resume-info">
+
+                    <div class="resume-icon">!</div>
+
+                    <div>
+                        <strong>No Resume Uploaded</strong>
+
+                        <span>
+                            Upload your PDF resume to automatically detect
+                            your skills and discover matching jobs.
+                        </span>
+                    </div>
+
+                </div>
+
+                <a href="{% url 'resumes:upload' %}" class="resume-action">
+                    Upload Resume →
+                </a>
+
+            </div>
+
+        {% endif %}
+
+
+        {% if resume_error %}
+
+            <div class="resume-error">
+                {{ resume_error }}
+            </div>
+
+        {% endif %}
+
+
+        {% if resume_uploaded %}
+
+            <div class="detected-section">
+
+                <div class="detected-heading">
+                    Skills Detected From Your Resume
+                </div>
+
+                {% for skill in resume_skills %}
+
+                    <span class="skill-chip resume-chip">
+                        {{ skill }}
+                    </span>
+
+                {% empty %}
+
+                    <div class="no-skills">
+                        No supported technical skills were detected in your resume.
+                        You can enter your skills manually below.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="detected-heading">
+            Add Additional Skills
+        </div>
+
+        <p class="section-description">
+            You can add more skills that are not mentioned in your resume.
+        </p>
+
+
+        <form method="GET" class="skills-form">
+
+            <textarea
+                name="skills"
+                placeholder="Example: Python, Django, HTML, CSS, JavaScript, MySQL, Git"
+                aria-label="Enter additional technical skills"
+            >{{ manual_skills }}</textarea>
+
+            <p class="form-hint">
+                Enter additional skills separated by commas.
+                Resume-detected skills are included automatically.
+            </p>
+
+            <button type="submit" class="recommend-btn">
+                Find Matching Jobs →
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- RECOMMENDATION RESULTS -->
+
+    {% if has_searched %}
+
+        <div class="summary-row">
+
+            <h2>Recommended Job Opportunities</h2>
+
+            <span class="result-count">
+                {{ total_recommendations }} Matches Found
+            </span>
+
+        </div>
+
+
+        {% for item in page_obj %}
+
+            <article class="job-recommendation">
+
+                <div class="job-top">
+
+                    <div>
+
+                        <h3 class="job-title">
+                            {{ item.job.title }}
+                        </h3>
+
+                        <div class="company-name">
+                            {{ item.job.company_name }}
+                        </div>
+
+                    </div>
+
+                    <span class="match-badge">
+                        {{ item.score }}% Match
+                    </span>
+
+                </div>
+
+
+                <!-- MATCH PROGRESS -->
+
+                <div class="match-section">
+
+                    <div class="match-heading">
+
+                        <span>Skill Compatibility</span>
+
+                        <strong>{{ item.score }}%</strong>
+
+                    </div>
+
+                    <div class="match-track">
+
+                        <div
+                            class="match-progress"
+                            data-score="{{ item.score|default:0 }}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MATCHED SKILLS -->
+
+                <div class="skill-group">
+
+                    <span class="skill-heading">
+                        ✓ Matching Skills
+                    </span>
+
+                    {% for skill in item.matched %}
+
+                        <span class="skill-chip matched-chip">
+                            {{ skill }}
+                        </span>
+
+                    {% empty %}
+
+                        <span class="company-name">
+                            No matching skills found.
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- MISSING SKILLS -->
+
+                <div class="skill-group">
+
+                    <span class="skill-heading">
+                        + Skills to Improve
+                    </span>
+
+                    {% for skill in item.missing %}
+
+                        <span class="skill-chip missing-chip">
+                            {{ skill }}
+                        </span>
+
+                    {% empty %}
+
+                        <span class="company-name">
+                            You match all listed job skills!
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- JOB INFORMATION -->
+
+                <div class="job-meta">
+
+                    {% if item.job.category %}
+                        <span class="meta-item">
+                            {{ item.job.category }}
+                        </span>
+                    {% endif %}
+
+                    {% if item.job.location %}
+                        <span class="meta-item">
+                            {{ item.job.location }}
+                        </span>
+                    {% endif %}
+
+                    {% if item.job.job_type %}
+                        <span class="meta-item">
+                            {{ item.job.job_type }}
+                        </span>
+                    {% endif %}
+
+                    {% if item.job.experience %}
+                        <span class="meta-item">
+                            {{ item.job.experience }}
+                        </span>
+                    {% endif %}
+
+                    {% if item.job.salary %}
+                        <span class="meta-item">
+                            {{ item.job.salary }}
+                        </span>
+                    {% endif %}
+
+                </div>
+
+
+                <p class="job-description">
+                    {{ item.job.description|truncatewords:30 }}
+                </p>
+
+
+                <a
+                    href="{% url 'jobs:job_detail' item.job.id %}"
+                    class="view-job-btn">
+
+                    View Job Details →
+
+                </a>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">⌕</div>
+
+                <h3>No Matching Jobs Found</h3>
+
+                <p>
+                    No active jobs matched your detected or entered skills.
+                    Try adding more relevant skills or check again later
+                    when new jobs are posted.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+
+        <!-- PAGINATION -->
+
+        {% if page_obj.has_other_pages %}
+
+            <div class="pagination">
+
+                {% if page_obj.has_previous %}
+
+                    <a href="?skills={{ manual_skills|urlencode }}&page={{ page_obj.previous_page_number }}">
+                        ← Previous
+                    </a>
+
+                {% endif %}
+
+                <span>
+                    Page {{ page_obj.number }}
+                    of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+
+                    <a href="?skills={{ manual_skills|urlencode }}&page={{ page_obj.next_page_number }}">
+                        Next →
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-icon">✦</div>
+
+            <h3>Ready to Discover Your Next Opportunity?</h3>
+
+            <p>
+                {% if resume_uploaded %}
+                    Your resume skills will be used automatically.
+                    Click Find Matching Jobs to explore suitable opportunities.
+                {% else %}
+                    Upload your resume or enter your technical skills above
+                    to discover personalized job recommendations.
+                {% endif %}
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".match-progress").forEach(function (bar) {
+
+        let score = parseFloat(bar.dataset.score) || 0;
+
+        score = Math.min(100, Math.max(0, score));
+
+        bar.style.width = score + "%";
+
+    });
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block title %}Create Job Offer | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.offer-page {
+    max-width: 1050px;
+    margin: 40px auto 65px;
+    padding: 20px;
+    color: #263653;
+}
+
+/* HERO */
+.offer-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #111c35, #253b80, #536be0);
+    color: white;
+    margin-bottom: 25px;
+}
+
+.offer-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: -65px;
+    top: -115px;
+}
+
+.offer-label {
+    display: inline-block;
+    padding: 8px 15px;
+    background: rgba(255,255,255,.15);
+    border-radius: 30px;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    margin-bottom: 15px;
+}
+
+.offer-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.offer-hero p {
+    color: #dce5ff;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 650px;
+}
+
+/* MAIN LAYOUT */
+.offer-layout {
+    display: grid;
+    grid-template-columns: 0.85fr 1.4fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.offer-info-card,
+.offer-form-card {
+    background: white;
+    border: 1px solid #e8ecf4;
+    border-radius: 18px;
+    padding: 27px;
+    box-shadow: 0 6px 22px rgba(30,50,100,.05);
+}
+
+.card-heading {
+    color: #263b7e;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.card-subtitle {
+    color: #8994a8;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 23px;
+}
+
+/* CANDIDATE INFORMATION */
+.info-banner {
+    background: linear-gradient(135deg, #f0f4ff, #f8f9ff);
+    border: 1px solid #e1e8ff;
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 17px;
+}
+
+.avatar {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #3155d9;
+    color: white;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 13px;
+}
+
+.info-banner h3 {
+    color: #263b7e;
+    font-size: 16px;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.info-banner p {
+    color: #8490a5;
+    font-size: 12px;
+    margin: 0;
+}
+
+.info-item {
+    padding: 15px 0;
+    border-bottom: 1px solid #edf0f6;
+}
+
+.info-item:last-child {
+    border-bottom: 0;
+}
+
+.info-item span {
+    display: block;
+    color: #8994a8;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.info-item strong {
+    color: #34446e;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* FORM */
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group label {
+    display: block;
+    color: #34446e;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dce2ed;
+    border-radius: 10px;
+    background: #fbfcff;
+    color: #34446e;
+    font-size: 13px;
+    box-sizing: border-box;
+    transition: .2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #536be0;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(83,107,224,.11);
+}
+
+.form-group textarea {
+    min-height: 125px;
+    resize: vertical;
+}
+
+.form-group select {
+    cursor: pointer;
+}
+
+.form-group input[type="date"],
+.form-group input[type="number"],
+.form-group input[type="text"] {
+    min-height: 45px;
+}
+
+.error {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.field-help {
+    color: #929db0;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.non-field-errors {
+    background: #fff1f1;
+    color: #bd3333;
+    border: 1px solid #ffdada;
+    padding: 12px 15px;
+    border-radius: 9px;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+/* ACTIONS */
+.form-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f6;
+}
+
+.submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 22px;
+    background: linear-gradient(110deg, #253b80, #536be0);
+    color: white;
+    border: 0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px rgba(49,85,217,.23);
+}
+
+.cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 21px;
+    background: #f2f4f8;
+    color: #596780 !important;
+    border: 1px solid #e3e7ef;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.cancel-btn:hover {
+    background: #e8ecf4;
+}
+
+/* FOOT NOTE */
+.security-note {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #f0fdf4;
+    border: 1px solid #d1fae5;
+    border-radius: 11px;
+    color: #26734d;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE */
+@media(max-width: 800px) {
+    .offer-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 550px) {
+    .offer-page {
+        padding: 12px;
+    }
+
+    .offer-hero {
+        padding: 27px 21px;
+    }
+
+    .offer-hero h1 {
+        font-size: 24px;
+    }
+
+    .offer-info-card,
+    .offer-form-card {
+        padding: 19px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .submit-btn,
+    .cancel-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="offer-page">
+
+    <!-- HERO -->
+    <section class="offer-hero">
+
+        <span class="offer-label">
+            JOBCONNECT · TALENT ACQUISITION
+        </span>
+
+        <h1>Create Employment Offer</h1>
+
+        <p>
+            Prepare a professional employment offer, define compensation
+            and joining details, and take the next step in your hiring process.
+        </p>
+
+    </section>
+
+    <div class="offer-layout">
+
+        <!-- CANDIDATE AND JOB INFORMATION -->
+        <aside class="offer-info-card">
+
+            <h2 class="card-heading">Offer Recipient</h2>
+
+            <p class="card-subtitle">
+                Review the candidate and job information before sending the offer.
+            </p>
+
+            <div class="info-banner">
+
+                <div class="avatar">
+                    {{ application.candidate.username|first|upper }}
+                </div>
+
+                <h3>{{ application.candidate.get_full_name|default:application.candidate.username }}</h3>
+
+                <p>Selected Candidate</p>
+
+            </div>
+
+            <div class="info-item">
+                <span>Candidate Username</span>
+                <strong>{{ application.candidate.username }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Email Address</span>
+                <strong>{{ application.candidate.email|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Job Position</span>
+                <strong>{{ application.job.title }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Company</span>
+                <strong>{{ application.job.company_name }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Job Location</span>
+                <strong>{{ application.job.location|default:"Not specified" }}</strong>
+            </div>
+
+            <div class="security-note">
+                ✓ Review all offer details carefully before submitting.
+                The offer will be associated with this candidate's application.
+            </div>
+
+        </aside>
+
+        <!-- OFFER FORM -->
+        <section class="offer-form-card">
+
+            <h2 class="card-heading">Employment Details</h2>
+
+            <p class="card-subtitle">
+                Enter the compensation, important dates and offer message.
+            </p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="non-field-errors">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div class="form-group">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span style="color:#dc2626;">*</span>
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="field-help">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="error">{{ error }}</div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="form-actions">
+
+                    <button type="submit" class="submit-btn">
+                        ✓ Send Job Offer
+                    </button>
+
+                    <a href="{% url 'jobs:recruiter_jobs' %}"
+                       class="cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Apply consistent styling to Django-generated form fields.
+    document.querySelectorAll(
+        ".offer-form-card input, .offer-form-card select, .offer-form-card textarea"
+    ).forEach(function (field) {
+
+        if (
+            field.type !== "checkbox" &&
+            field.type !== "radio" &&
+            field.type !== "hidden" &&
+            field.type !== "submit"
+        ) {
+            field.classList.add("form-control");
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

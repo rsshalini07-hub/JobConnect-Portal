@@ -1,0 +1,555 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Results | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.results-page {
+    max-width: 1200px;
+    margin: 38px auto 60px;
+    padding: 20px;
+    color: #293653;
+}
+
+/* HERO */
+.results-hero {
+    background: linear-gradient(120deg, #172b69, #3155d9, #7185f4);
+    color: white;
+    padding: 38px;
+    border-radius: 22px;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.results-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -60px;
+    top: -105px;
+}
+
+.hero-tag {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.16);
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.results-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0 0 12px;
+}
+
+.results-hero p {
+    color: rgba(255,255,255,.85);
+    margin: 7px 0;
+    font-size: 14px;
+}
+
+.hero-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.hero-info span {
+    background: rgba(255,255,255,.15);
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+/* STATS */
+.results-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e8ecf5;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+}
+
+.stat-card span {
+    color: #7d879c;
+    font-size: 13px;
+}
+
+.stat-card h2 {
+    color: #2948b5;
+    font-size: 27px;
+    margin: 10px 0 0;
+}
+
+/* CONTENT */
+.results-card {
+    background: white;
+    padding: 27px;
+    border: 1px solid #e7ebf4;
+    border-radius: 17px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.04);
+    margin-bottom: 23px;
+}
+
+.section-heading {
+    color: #263b7e;
+    font-size: 21px;
+    margin: 0 0 8px;
+}
+
+.section-subtitle {
+    color: #8490a5;
+    font-size: 13px;
+    margin: 0 0 22px;
+}
+
+/* SEARCH */
+.search-box {
+    width: 100%;
+    max-width: 360px;
+    padding: 12px 15px;
+    border: 1px solid #dfe5f1;
+    border-radius: 9px;
+    outline: none;
+    font-size: 13px;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.search-box:focus {
+    border-color: #3155d9;
+    box-shadow: 0 0 0 3px rgba(49,85,217,.09);
+}
+
+/* TABLE */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.results-table th {
+    background: #f3f6ff;
+    color: #354c91;
+    padding: 16px 14px;
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    white-space: nowrap;
+}
+
+.results-table td {
+    padding: 17px 14px;
+    border-bottom: 1px solid #edf0f6;
+    color: #596780;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.results-table tbody tr:hover {
+    background: #fafbff;
+}
+
+.candidate-name {
+    color: #293e7d;
+    font-weight: 700;
+}
+
+.candidate-email {
+    color: #8290a7;
+    word-break: break-word;
+}
+
+.score-value {
+    color: #2948b5;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-submitted {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-progress {
+    background: #fff4d6;
+    color: #a16207;
+}
+
+.status-expired {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.result-btn {
+    display: inline-block;
+    background: linear-gradient(110deg, #3155d9, #6579ed);
+    color: white !important;
+    padding: 10px 15px;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.result-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(49,85,217,.22);
+}
+
+.in-progress {
+    color: #a16207;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.no-results {
+    text-align: center;
+    padding: 35px 15px !important;
+    color: #8490a5 !important;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px 15px;
+    background: #f7f8fc;
+    border-radius: 12px;
+    color: #7d879c;
+}
+
+.empty-state h3 {
+    color: #34446d;
+    margin-bottom: 8px;
+}
+
+/* FOOTER BUTTON */
+.back-btn {
+    display: inline-block;
+    background: #eef2ff;
+    color: #3155d9 !important;
+    padding: 12px 20px;
+    text-decoration: none;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.back-btn:hover {
+    background: #dfe7ff;
+}
+
+/* RESPONSIVE */
+@media(max-width: 700px) {
+    .results-page {
+        padding: 12px;
+    }
+
+    .results-hero {
+        padding: 27px 22px;
+    }
+
+    .results-hero h1 {
+        font-size: 24px;
+    }
+
+    .results-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .results-card {
+        padding: 18px;
+    }
+}
+</style>
+
+<div class="results-page">
+
+    <!-- HERO -->
+    <div class="results-hero">
+
+        <span class="hero-tag">
+            JOBConnect · RECRUITER ANALYTICS
+        </span>
+
+        <h1>Assessment Performance</h1>
+
+        <p>
+            Track candidate participation and review assessment performance.
+        </p>
+
+        <div class="hero-info">
+
+            <span>
+                Assessment: {{ assessment.title }}
+            </span>
+
+            <span>
+                Job: {{ assessment.job.title }}
+            </span>
+
+            <span>
+                Maximum Marks: {{ assessment.total_marks }}
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="results-stats">
+
+        <div class="stat-card">
+            <span>Total Attempts</span>
+            <h2>{{ attempts|length }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Assessment Duration</span>
+            <h2>{{ assessment.duration_minutes }} min</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Questions</span>
+            <h2>{{ assessment.questions.count }}</h2>
+        </div>
+
+    </div>
+
+    <!-- CANDIDATE RESULTS -->
+    <div class="results-card">
+
+        <h2 class="section-heading">
+            Candidate Performance
+        </h2>
+
+        <p class="section-subtitle">
+            View candidate attempts, scores and submission status.
+        </p>
+
+        {% if attempts %}
+
+            <input
+                type="text"
+                id="candidateSearch"
+                class="search-box"
+                placeholder="Search candidate name or email..."
+                autocomplete="off"
+            >
+
+            <div class="table-wrapper">
+
+                <table class="results-table">
+
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Email</th>
+                            <th>Score</th>
+                            <th>Total Marks</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="resultsTableBody">
+
+                        {% for attempt in attempts %}
+
+                            <tr class="candidate-row">
+
+                                <td>
+                                    <span class="candidate-name">
+                                        {{ attempt.application.candidate.get_full_name|default:attempt.application.candidate.username }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="candidate-email">
+                                        {{ attempt.application.candidate.email }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="score-value">
+                                        {{ attempt.score }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ attempt.total_marks }}
+                                </td>
+
+                                <td>
+
+                                    {% if attempt.status == "Submitted" %}
+
+                                        <span class="status-badge status-submitted">
+                                            Submitted
+                                        </span>
+
+                                    {% elif attempt.status == "In Progress" %}
+
+                                        <span class="status-badge status-progress">
+                                            In Progress
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-expired">
+                                            {{ attempt.get_status_display }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {% if attempt.submitted_at %}
+                                        {{ attempt.submitted_at|date:"d M Y, h:i A" }}
+                                    {% else %}
+                                        Not Submitted
+                                    {% endif %}
+                                </td>
+
+                                <td>
+
+                                    {% if attempt.status != "In Progress" %}
+
+                                        <a href="{% url 'assessments:result' attempt.id %}"
+                                           class="result-btn">
+                                            View Result →
+                                        </a>
+
+                                    {% else %}
+
+                                        <span class="in-progress">
+                                            In Progress
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        <tr id="noSearchResults" style="display:none;">
+                            <td colspan="7" class="no-results">
+                                No matching candidates found.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <h3>No Candidate Attempts Yet</h3>
+
+                <p>
+                    Candidate assessment results will appear here
+                    after someone starts the assessment.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- BACK -->
+    <div style="margin-top:25px;">
+
+        <a href="{% url 'assessments:recruiter_list' %}"
+           class="back-btn">
+            ← Back to Assessments
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("candidateSearch");
+
+    if (!searchInput) {
+        return;
+    }
+
+    const rows = document.querySelectorAll(".candidate-row");
+    const noResults = document.getElementById("noSearchResults");
+
+    searchInput.addEventListener("input", function () {
+
+        const searchValue = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const candidateName = row.cells[0].innerText.toLowerCase();
+            const candidateEmail = row.cells[1].innerText.toLowerCase();
+
+            const matches =
+                candidateName.includes(searchValue) ||
+                candidateEmail.includes(searchValue);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        noResults.style.display =
+            visibleCount === 0 ? "" : "none";
+
+    });
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for Job | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.apply-section {
+    min-height: 75vh;
+    padding: 45px 18px;
+    background: #f4f6fc;
+}
+.apply-container {
+    max-width: 850px;
+    margin: auto;
+}
+.apply-card {
+    background: #fff;
+    border: 1px solid #e8ecf5;
+    border-radius: 22px;
+    padding: 35px;
+    box-shadow: 0 12px 35px rgba(30,45,100,.07);
+}
+.apply-hero {
+    background: linear-gradient(120deg,#172554,#3730a3,#6d55d9);
+    color: white;
+    border-radius: 17px;
+    padding: 28px;
+    margin-bottom: 25px;
+}
+.apply-hero small {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+.apply-hero h1 {
+    color: white;
+    font-size: 27px;
+    margin: 15px 0 8px;
+}
+.apply-hero p {
+    color: #e0e7ff;
+    font-size: 13px;
+    margin: 0;
+}
+.job-info {
+    background: #f1f4ff;
+    border: 1px solid #e0e7ff;
+    border-left: 4px solid #4f46e5;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 23px;
+}
+.job-info h3 {
+    color: #263b80;
+    font-size: 20px;
+    margin: 0 0 8px;
+}
+.job-info p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+.resume-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    border-radius: 13px;
+    padding: 18px;
+    margin-bottom: 25px;
+}
+.resume-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+.resume-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #d1fae5;
+    color: #047857;
+    border-radius: 12px;
+    font-size: 20px;
+}
+.resume-info strong,
+.resume-info span {
+    display: block;
+    overflow-wrap: anywhere;
+}
+.resume-info strong {
+    color: #166534;
+    font-size: 14px;
+}
+.resume-info span {
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 5px;
+}
+.resume-change {
+    color: #047857;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.resume-change:hover {
+    text-decoration: underline;
+}
+.no-resume {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 23px;
+    font-size: 13px;
+}
+.form-group {
+    margin-bottom: 22px;
+}
+.form-group label {
+    display: block;
+    color: #34446e;
+    font-size: 13px;
+    font-weight: 750;
+    margin-bottom: 10px;
+}
+.form-group textarea {
+    display: block;
+    width: 100%;
+    min-height: 170px;
+    padding: 15px;
+    border: 1px solid #dce2ef;
+    border-radius: 11px;
+    background: #fafbff;
+    color: #34415f;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    box-sizing: border-box;
+}
+.form-group textarea:focus {
+    border-color: #6555d7;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(101,85,215,.10);
+}
+.form-error {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 7px;
+}
+.apply-note {
+    color: #7b879c;
+    background: #f8faff;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 18px;
+}
+.apply-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+.submit-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 22px;
+    color: white;
+    background: linear-gradient(110deg,#4338ca,#7655e8);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(67,56,202,.2);
+}
+.cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    border: 1px solid #dce2ec;
+    border-radius: 10px;
+    color: #526078;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 750;
+}
+.cancel-btn:hover {
+    background: #f5f6fa;
+}
+@media(max-width:600px) {
+    .apply-section { padding: 25px 12px; }
+    .apply-card { padding: 20px; }
+    .apply-hero { padding: 22px; }
+    .apply-hero h1 { font-size: 23px; }
+    .apply-actions { flex-direction: column; }
+    .submit-btn, .cancel-btn {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+}
+</style>
+
+<section class="apply-section">
+    <div class="apply-container">
+        <div class="apply-card">
+
+            <div class="apply-hero">
+                <small>JOBCONNECT · CAREER APPLICATION</small>
+                <h1>Apply for This Position</h1>
+                <p>
+                    Submit your application and take the next step
+                    towards your career.
+                </p>
+            </div>
+
+            <div class="job-info">
+                <h3>{{ job.title }}</h3>
+                <p>
+                    {{ job.company_name }}
+                    &nbsp; · &nbsp;
+                    {{ job.location }}
+                    &nbsp; · &nbsp;
+                    {{ job.get_job_type_display|default:job.job_type }}
+                </p>
+            </div>
+
+            {% if resume and resume.resume_file %}
+                <div class="resume-card">
+                    <div class="resume-info">
+                        <div class="resume-icon">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <div>
+                            <strong>Resume Attached Successfully</strong>
+                            <span>{{ resume.resume_file.name }}</span>
+                            <span>
+                                Last updated:
+                                {{ resume.updated_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'resumes:upload' %}" class="resume-change">
+                        Change Resume
+                    </a>
+                </div>
+            {% else %}
+                <div class="no-resume">
+                    <i class="fa-solid fa-circle-info"></i>
+                    No resume uploaded yet.
+                    <a href="{% url 'resumes:upload' %}">Upload your resume</a>
+                    before applying.
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="{{ form.cover_letter.id_for_label }}">
+                        Cover Letter
+                        <span style="color:#8994a8;font-weight:400;">
+                            (Optional)
+                        </span>
+                    </label>
+
+                    {{ form.cover_letter }}
+
+                    {% for error in form.cover_letter.errors %}
+                        <div class="form-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="form-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="apply-actions">
+                    <button type="submit" class="submit-btn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Submit Application
+                    </button>
+
+                    <a href="{% url 'jobs:job_detail' job.id %}"
+                       class="cancel-btn">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+            <div class="apply-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                Your resume will be associated with your candidate account.
+                The recruiter can access it while reviewing your application.
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,565 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+    .applications-page {
+        min-height: 75vh;
+        padding: 45px 20px 70px;
+        background: #f5f7ff;
+    }
+
+    .applications-container {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .applications-header {
+        position: relative;
+        overflow: hidden;
+        padding: 40px;
+        margin-bottom: 25px;
+        border-radius: 20px;
+        background: linear-gradient(125deg, #172554, #3155d9, #7045c7);
+        box-shadow: 0 10px 30px rgba(37, 59, 128, .15);
+    }
+
+    .applications-header::after {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        right: -65px;
+        top: -90px;
+        border: 30px solid rgba(255,255,255,.08);
+        border-radius: 50%;
+    }
+
+    .applications-header span {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 30px;
+        background: rgba(255,255,255,.12);
+        color: #dbeafe;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+    }
+
+    .applications-header h1 {
+        position: relative;
+        z-index: 1;
+        margin: 0 0 10px;
+        color: #fff;
+        font-size: 32px;
+        font-weight: 800;
+    }
+
+    .applications-header p {
+        position: relative;
+        z-index: 1;
+        max-width: 650px;
+        margin: 0;
+        color: #e0e7ff;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    /* Summary */
+    .application-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 22px 25px;
+        margin-bottom: 30px;
+        border: 1px solid #e8ecf7;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 5px 18px rgba(30,41,59,.04);
+    }
+
+    .application-summary h3 {
+        margin: 0 0 6px;
+        color: #253b80;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .application-summary p {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .application-count {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        flex-shrink: 0;
+        border: 1px solid #dbe4ff;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #eef2ff, #ede9fe);
+        color: #4338ca;
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .applications-section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        color: #253b80;
+        font-size: 22px;
+        font-weight: 800;
+    }
+
+    .applications-section-title i {
+        color: #3155d9;
+    }
+
+    /* Application Cards */
+    .application-card {
+        padding: 26px;
+        margin-bottom: 18px;
+        border: 1px solid #e8ecf7;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 20px rgba(30,41,59,.045);
+        transition: .25s ease;
+    }
+
+    .application-card:hover {
+        transform: translateY(-3px);
+        border-color: #c7d2fe;
+        box-shadow: 0 12px 28px rgba(37,59,128,.09);
+    }
+
+    .application-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .application-job-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 0;
+    }
+
+    .company-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 53px;
+        height: 53px;
+        flex-shrink: 0;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #eef2ff, #ede9fe);
+        color: #6546c7;
+        font-size: 20px;
+    }
+
+    .application-job-info h3 {
+        margin: 0 0 7px;
+        color: #253b80;
+        font-size: 19px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .company-name {
+        margin: 0;
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    /* Status Badges */
+    .application-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        flex-shrink: 0;
+        padding: 8px 13px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .status-selected {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-under-review,
+    .status-shortlisted {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-applied {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .status-default {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    /* Application Details */
+    .application-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+        padding: 18px;
+        margin-bottom: 20px;
+        border: 1px solid #edf0f7;
+        border-radius: 12px;
+        background: #f8faff;
+    }
+
+    .application-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        color: #64748b;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .application-detail-item i {
+        width: 18px;
+        flex-shrink: 0;
+        color: #3155d9;
+        text-align: center;
+    }
+
+    /* Actions */
+    .application-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 13px;
+        flex-wrap: wrap;
+    }
+
+    .application-date {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #94a3b8;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .application-date i {
+        color: #3155d9;
+    }
+
+    .view-job-btn,
+    .browse-jobs-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 19px;
+        border: none;
+        border-radius: 9px;
+        background: linear-gradient(120deg, #3155d9, #7045c7);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .view-job-btn:hover,
+    .browse-jobs-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(49,85,217,.2);
+        color: #fff;
+    }
+
+    /* Empty State */
+    .applications-empty {
+        padding: 55px 25px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 5px 20px rgba(30,41,59,.04);
+        text-align: center;
+    }
+
+    .empty-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 75px;
+        height: 75px;
+        margin: 0 auto 20px;
+        border-radius: 22px;
+        background: #eef2ff;
+        color: #3155d9;
+        font-size: 29px;
+    }
+
+    .applications-empty h3 {
+        margin-bottom: 10px;
+        color: #253b80;
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    .applications-empty p {
+        max-width: 520px;
+        margin: 0 auto 22px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    @media (max-width: 650px) {
+        .applications-page {
+            padding: 30px 14px 45px;
+        }
+
+        .applications-header {
+            padding: 29px 23px;
+        }
+
+        .applications-header h1 {
+            font-size: 26px;
+        }
+
+        .application-card {
+            padding: 20px;
+        }
+
+        .application-card-top {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .application-details {
+            grid-template-columns: 1fr;
+        }
+
+        .application-actions {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .view-job-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .applications-header h1 {
+            font-size: 23px;
+        }
+
+        .application-job-info h3 {
+            font-size: 17px;
+        }
+
+        .application-summary {
+            padding: 18px;
+        }
+    }
+</style>
+
+<section class="applications-page">
+    <div class="applications-container">
+
+        <!-- Page Header -->
+        <div class="applications-header">
+
+            <span>
+                <i class="fa-solid fa-chart-line"></i>
+                YOUR CAREER JOURNEY
+            </span>
+
+            <h1>My Job Applications</h1>
+
+            <p>
+                Track your applications, monitor recruitment progress
+                and stay updated on your career opportunities.
+            </p>
+
+        </div>
+
+        <!-- Application Summary -->
+        <div class="application-summary">
+
+            <div>
+                <h3>Application Overview</h3>
+                <p>All your submitted job applications in one place.</p>
+            </div>
+
+            <div class="application-count">
+                {{ applications|length }}
+            </div>
+
+        </div>
+
+        <h2 class="applications-section-title">
+            <i class="fa-solid fa-briefcase"></i>
+            Your Applications
+        </h2>
+
+        <!-- Application Cards -->
+        {% for application in applications %}
+
+            <div class="application-card">
+
+                <div class="application-card-top">
+
+                    <div class="application-job-info">
+
+                        <div class="company-icon">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+
+                        <div>
+                            <h3>{{ application.job.title }}</h3>
+
+                            <p class="company-name">
+                                {{ application.job.company_name }}
+                            </p>
+                        </div>
+
+                    </div>
+
+                    {% if application.status == "Selected" %}
+
+                        <span class="application-status status-selected">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Selected
+                        </span>
+
+                    {% elif application.status == "Rejected" %}
+
+                        <span class="application-status status-rejected">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                            Rejected
+                        </span>
+
+                    {% elif application.status == "Under Review" %}
+
+                        <span class="application-status status-under-review">
+                            <i class="fa-solid fa-clock"></i>
+                            Under Review
+                        </span>
+
+                    {% elif application.status == "Shortlisted" %}
+
+                        <span class="application-status status-shortlisted">
+                            <i class="fa-solid fa-star"></i>
+                            Shortlisted
+                        </span>
+
+                    {% elif application.status == "Applied" %}
+
+                        <span class="application-status status-applied">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Applied
+                        </span>
+
+                    {% else %}
+
+                        <span class="application-status status-default">
+                            {{ application.status }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- Job Details -->
+                <div class="application-details">
+
+                    <div class="application-detail-item">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>{{ application.job.location }}</span>
+                    </div>
+
+                    <div class="application-detail-item">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <span>{{ application.job.job_type }}</span>
+                    </div>
+
+                </div>
+
+                <!-- Application Actions -->
+                <div class="application-actions">
+
+                    <span class="application-date">
+                        <i class="fa-regular fa-calendar"></i>
+                        Applied on:
+                        {{ application.applied_at|date:"d M Y, h:i A" }}
+                    </span>
+
+                    <a href="{% url 'jobs:job_detail' application.job.id %}"
+                       class="view-job-btn">
+                        View Job
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="applications-empty">
+
+                <div class="empty-icon">
+                    <i class="fa-solid fa-file-circle-question"></i>
+                </div>
+
+                <h3>No Applications Yet</h3>
+
+                <p>
+                    You haven't applied for any jobs yet.
+                    Explore available opportunities and take your next career step.
+                </p>
+
+                <a href="{% url 'jobs:job_list' %}" class="browse-jobs-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Browse Jobs
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endblock %}

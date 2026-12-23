@@ -1,0 +1,695 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Dashboard | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+    .candidate-page {
+        min-height: 80vh;
+        padding: 45px 20px 75px;
+        background:
+            radial-gradient(circle at 5% 5%, rgba(99, 102, 241, 0.07), transparent 25%),
+            radial-gradient(circle at 95% 45%, rgba(14, 165, 233, 0.06), transparent 25%),
+            #f5f7ff;
+    }
+
+    .candidate-container {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .candidate-hero {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+        padding: 42px;
+        margin-bottom: 35px;
+        border-radius: 22px;
+        background: linear-gradient(120deg, #172554, #3155d9 58%, #7045c7);
+        box-shadow: 0 14px 35px rgba(37, 59, 128, 0.17);
+    }
+
+    .candidate-hero::before,
+    .candidate-hero::after {
+        content: "";
+        position: absolute;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .candidate-hero::before {
+        width: 280px;
+        height: 280px;
+        right: -90px;
+        top: -150px;
+    }
+
+    .candidate-hero::after {
+        width: 190px;
+        height: 190px;
+        right: 35px;
+        bottom: -135px;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 700px;
+    }
+
+    .hero-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        margin-bottom: 17px;
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 30px;
+        background: rgba(255,255,255,0.12);
+        color: #e0e7ff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+    }
+
+    .candidate-hero h1 {
+        color: white;
+        font-size: 34px;
+        font-weight: 800;
+        margin: 0 0 12px;
+    }
+
+    .candidate-hero p {
+        color: #e0e7ff;
+        font-size: 14px;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .hero-icon {
+        position: relative;
+        z-index: 1;
+        width: 115px;
+        height: 115px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255,255,255,0.25);
+        border-radius: 28px;
+        background: rgba(255,255,255,0.13);
+        color: white;
+        font-size: 48px;
+        transform: rotate(5deg);
+    }
+
+    .dashboard-section-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .dashboard-section-heading span {
+        color: #3155d9;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+    }
+
+    .dashboard-section-heading h2 {
+        color: #1e2f69;
+        font-size: 23px;
+        font-weight: 800;
+        margin: 6px 0 0;
+    }
+
+    .dashboard-section-heading p {
+        color: #94a3b8;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .dashboard-card {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 245px;
+        padding: 25px;
+        border: 1px solid #e8ecf7;
+        border-radius: 17px;
+        background: white;
+        box-shadow: 0 6px 22px rgba(30, 41, 59, 0.045);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 30px rgba(30, 41, 59, 0.09);
+    }
+
+    .dashboard-card::after {
+        content: "";
+        position: absolute;
+        width: 110px;
+        height: 110px;
+        right: -48px;
+        top: -48px;
+        border-radius: 50%;
+        background: var(--soft-color);
+        opacity: 0.65;
+        pointer-events: none;
+    }
+
+    .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+    }
+
+    .card-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: var(--soft-color);
+        color: var(--accent-color);
+        font-size: 22px;
+    }
+
+    .card-number {
+        color: #cbd5e1;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .dashboard-card h3 {
+        color: #253b80;
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 9px;
+    }
+
+    .dashboard-card p {
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 0 0 22px;
+        flex-grow: 1;
+    }
+
+    .dashboard-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: fit-content;
+        min-width: 145px;
+        padding: 11px 15px;
+        border: 1px solid var(--soft-color);
+        border-radius: 9px;
+        background: var(--soft-color);
+        color: var(--accent-color);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+        transition: 0.2s ease;
+    }
+
+    .dashboard-btn:hover {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+        color: white;
+        transform: translateX(3px);
+    }
+
+    .profile-card {
+        --accent-color: #3155d9;
+        --soft-color: #eef2ff;
+    }
+
+    .resume-card {
+        --accent-color: #0891b2;
+        --soft-color: #ecfeff;
+    }
+
+    .jobs-card {
+        --accent-color: #7c3aed;
+        --soft-color: #f3e8ff;
+    }
+
+    .applications-card {
+        --accent-color: #d97706;
+        --soft-color: #fffbeb;
+    }
+
+    .saved-card {
+        --accent-color: #db2777;
+        --soft-color: #fdf2f8;
+    }
+
+    .analysis-card {
+        --accent-color: #059669;
+        --soft-color: #ecfdf5;
+    }
+
+    /* Profile Completion */
+
+    .profile-progress-card {
+        padding: 25px 28px;
+        margin-bottom: 30px;
+        border: 1px solid #e0e7ff;
+        border-radius: 17px;
+        background: white;
+        box-shadow: 0 6px 22px rgba(30, 41, 59, 0.045);
+    }
+
+    .progress-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .progress-header h3 {
+        color: #253b80;
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .progress-header p {
+        color: #718096;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .progress-percentage {
+        color: #3155d9;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .progress-track {
+        width: 100%;
+        height: 11px;
+        overflow: hidden;
+        border-radius: 20px;
+        background: #e9edfa;
+    }
+    
+    .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #3155d9, #7045c7);
+    transition: width 0.4s ease;
+   }
+    
+
+    .progress-footer {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .progress-footer a {
+        color: #3155d9;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .progress-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .career-note {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 19px 22px;
+        margin-top: 30px;
+        border: 1px solid #dbeafe;
+        border-radius: 13px;
+        background: #eff6ff;
+        color: #526581;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .career-note i {
+        color: #3155d9;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+        .dashboard-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .candidate-page {
+            padding: 30px 14px 45px;
+        }
+
+        .candidate-hero {
+            padding: 28px 23px;
+        }
+
+        .candidate-hero h1 {
+            font-size: 26px;
+        }
+
+        .hero-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 19px;
+            font-size: 29px;
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .dashboard-card {
+            min-height: 220px;
+            padding: 22px;
+        }
+
+        .dashboard-section-heading h2 {
+            font-size: 20px;
+        }
+    }
+
+    @media (max-width: 390px) {
+        .hero-icon {
+            display: none;
+        }
+
+        .profile-progress-card {
+            padding: 20px;
+        }
+
+        .progress-header {
+            align-items: flex-start;
+        }
+
+        .progress-percentage {
+            font-size: 21px;
+        }
+    }
+</style>
+
+<section class="candidate-page">
+
+    <div class="candidate-container">
+
+        <!-- Welcome Banner -->
+        <div class="candidate-hero">
+
+            <div class="hero-content">
+
+                <span class="hero-label">
+                    <i class="fa-solid fa-chart-line"></i>
+                    CANDIDATE WORKSPACE
+                </span>
+
+                <h1>
+                    Welcome, {{ user.first_name|default:user.username }}!
+                </h1>
+
+                <p>
+                    Your next career opportunity starts here.
+                    Manage your profile, discover jobs and take the next
+                    step towards your professional goals.
+                </p>
+
+            </div>
+
+            <div class="hero-icon">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+
+        </div>
+
+        <!-- Profile Completion -->
+        <div class="profile-progress-card">
+
+            <div class="progress-header">
+
+                <div>
+                    <h3>Profile Completion</h3>
+                    <p>Complete your profile to improve your job opportunities.</p>
+                </div>
+
+                <span class="progress-percentage">
+                    {{ profile_completion|default:0 }}%
+                </span>
+
+            </div>
+            <div class="progress-track">
+    <div class="progress-fill"
+         data-progress="{{ profile_completion|default_if_none:0 }}">
+    </div>
+</div>
+            
+            <div class="progress-footer">
+
+                <span>
+                    {% if profile_completion == 100 %}
+                        Excellent! Your profile is complete.
+                    {% else %}
+                        Keep updating your profile to reach 100%.
+                    {% endif %}
+                </span>
+
+                <a href="{% url 'accounts:profile' %}">
+                    Update Profile →
+                </a>
+
+            </div>
+
+            <div class="progress-footer">
+
+                <span>
+                    {% if has_resume %}
+                        <i class="fa-solid fa-circle-check"></i>
+                        Resume Uploaded
+                    {% else %}
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        Resume Not Uploaded
+                    {% endif %}
+                </span>
+
+                <a href="{% url 'resumes:upload' %}">
+                    Manage Resume →
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Dashboard Features -->
+        <div class="dashboard-section-heading">
+
+            <div>
+                <span>YOUR CAREER TOOLS</span>
+                <h2>Manage Your Career</h2>
+            </div>
+
+            <p>Everything you need in one place.</p>
+
+        </div>
+
+        <div class="dashboard-grid">
+
+            <!-- Profile -->
+            <div class="dashboard-card profile-card">
+
+                <div class="card-top">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <span class="card-number">01</span>
+                </div>
+
+                <h3>My Profile</h3>
+
+                <p>
+                    Manage your personal details and keep your
+                    JobConnect account information updated.
+                </p>
+
+                <a href="{% url 'accounts:profile' %}" class="dashboard-btn">
+                    View Profile
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <!-- Resume -->
+            <div class="dashboard-card resume-card">
+
+                <div class="card-top">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <span class="card-number">02</span>
+                </div>
+
+                <h3>My Resume</h3>
+
+                <p>
+                    Upload and manage your professional resume
+                    to showcase your qualifications.
+                </p>
+
+                <a href="{% url 'resumes:upload' %}" class="dashboard-btn">
+                    Manage Resume
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <!-- Browse Jobs -->
+            <div class="dashboard-card jobs-card">
+
+                <div class="card-top">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <span class="card-number">03</span>
+                </div>
+
+                <h3>Browse Jobs</h3>
+
+                <p>
+                    Discover job opportunities and explore
+                    positions that match your interests.
+                </p>
+
+                <a href="/#jobs" class="dashboard-btn">
+                    Explore Jobs
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <!-- Applications -->
+            <div class="dashboard-card applications-card">
+
+                <div class="card-top">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <span class="card-number">04</span>
+                </div>
+
+                <h3>My Applications</h3>
+
+                <p>
+                    Review your submitted applications and
+                    track their latest recruitment status.
+                </p>
+
+                <a href="/jobs/applications/" class="dashboard-btn">
+                    View Applications
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <!-- Saved Jobs -->
+            <div class="dashboard-card saved-card">
+
+                <div class="card-top">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-bookmark"></i>
+                    </div>
+                    <span class="card-number">05</span>
+                </div>
+
+                <h3>Saved Jobs</h3>
+
+                <p>
+                    Keep your favourite opportunities together
+                    and revisit them whenever you need.
+                </p>
+
+                <a href="/jobs/saved/" class="dashboard-btn">
+                    View Saved Jobs
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <!-- AI Resume Analysis -->
+            <div class="dashboard-card analysis-card">
+
+                <div class="card-top">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <span class="card-number">06</span>
+                </div>
+
+                <h3>AI Resume Analysis</h3>
+
+                <p>
+                    Analyze your resume, identify skill gaps
+                    and discover areas for improvement.
+                </p>
+
+                <a href="{% url 'resumes:analysis' %}" class="dashboard-btn">
+                    Analyze Resume
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Career Tip -->
+        <div class="career-note">
+
+            <i class="fa-solid fa-lightbulb"></i>
+
+            <span>
+                <strong>Career tip:</strong>
+                Keep your resume updated and check your application
+                status regularly to stay informed about new opportunities.
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

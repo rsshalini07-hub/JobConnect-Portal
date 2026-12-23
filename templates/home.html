@@ -1,0 +1,1311 @@
+{% extends 'base.html' %}
+
+{% block title %}JobConnect | Find Your Dream Job{% endblock %}
+
+{% block content %}
+
+<style>
+    .jc-home {
+        overflow: hidden;
+        background: #ffffff;
+        color: #1e293b;
+    }
+
+    .jc-container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 0 22px;
+    }
+
+    /* HERO SECTION */
+
+    .jc-hero {
+        position: relative;
+        padding: 85px 0 75px;
+        background:
+            radial-gradient(circle at 85% 15%, rgba(99,102,241,.13), transparent 28%),
+            linear-gradient(135deg, #f5f7ff 0%, #eef2ff 55%, #f8faff 100%);
+    }
+
+    .jc-hero-grid {
+        display: grid;
+        grid-template-columns: 1.15fr .85fr;
+        align-items: center;
+        gap: 55px;
+    }
+
+    .jc-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 15px;
+        border: 1px solid #dbe4ff;
+        border-radius: 30px;
+        background: #ffffff;
+        color: #3155d9;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+    }
+
+    .jc-eyebrow i {
+        font-size: 14px;
+    }
+
+    .jc-hero h1 {
+        margin: 23px 0 18px;
+        color: #172554;
+        font-size: clamp(38px, 5vw, 59px);
+        line-height: 1.13;
+        font-weight: 900;
+        letter-spacing: -1.8px;
+    }
+
+    .jc-hero h1 span {
+        color: #4f46e5;
+    }
+
+    .jc-hero-description {
+        max-width: 570px;
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.9;
+        margin-bottom: 28px;
+    }
+
+    .jc-search-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid #e3e8f5;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 12px 35px rgba(37,59,128,.09);
+    }
+
+    .jc-search-field {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+        padding: 8px 12px;
+    }
+
+    .jc-search-field i {
+        color: #6475b9;
+        font-size: 17px;
+    }
+
+    .jc-search-field input {
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        outline: none;
+        color: #1e293b;
+        background: transparent;
+        font-size: 13px;
+    }
+
+    .jc-search-field input::placeholder {
+        color: #94a3b8;
+    }
+
+    .jc-search-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 15px 20px;
+        border: 0;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #3155d9, #7045c7);
+        color: white;
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .25s;
+    }
+
+    .jc-search-btn:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(49,85,217,.22);
+    }
+
+    .jc-popular {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 20px;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .jc-popular strong {
+        color: #334155;
+    }
+
+    .jc-popular span {
+        padding: 6px 11px;
+        border: 1px solid #e0e7ff;
+        border-radius: 20px;
+        background: #ffffff;
+        color: #475569;
+    }
+
+    /* HERO VISUAL */
+
+    .jc-hero-visual {
+        position: relative;
+        min-height: 365px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .jc-visual-circle {
+        position: absolute;
+        width: 310px;
+        height: 310px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #dbeafe, #ede9fe);
+    }
+
+    .jc-visual-main {
+        position: relative;
+        z-index: 1;
+        width: 260px;
+        padding: 32px 25px;
+        border: 1px solid rgba(255,255,255,.9);
+        border-radius: 24px;
+        background: rgba(255,255,255,.94);
+        box-shadow: 0 20px 55px rgba(49,85,217,.14);
+        text-align: center;
+        transform: rotate(-3deg);
+    }
+
+    .jc-visual-icon {
+        width: 82px;
+        height: 82px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+        border-radius: 23px;
+        background: linear-gradient(135deg, #3155d9, #7045c7);
+        color: white;
+        font-size: 37px;
+    }
+
+    .jc-visual-main h3 {
+        color: #253b80;
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .jc-visual-main p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .jc-floating-card {
+        position: absolute;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 13px 16px;
+        border: 1px solid #edf0fa;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 10px 28px rgba(30,41,59,.10);
+    }
+
+    .jc-floating-card i {
+        width: 37px;
+        height: 37px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #eef2ff;
+        color: #3155d9;
+    }
+
+    .jc-floating-card strong {
+        display: block;
+        color: #253b80;
+        font-size: 12px;
+    }
+
+    .jc-floating-card small {
+        color: #94a3b8;
+        font-size: 10px;
+    }
+
+    .jc-float-one {
+        top: 30px;
+        right: -5px;
+    }
+
+    .jc-float-two {
+        bottom: 30px;
+        left: -15px;
+    }
+
+    /* STATS */
+
+    .jc-stats {
+        position: relative;
+        z-index: 3;
+        margin-top: -1px;
+        padding: 32px 0;
+        background: #ffffff;
+        border-bottom: 1px solid #edf0f7;
+    }
+
+    .jc-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+
+    .jc-stat {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 10px;
+        border-right: 1px solid #e9edf5;
+    }
+
+    .jc-stat:last-child {
+        border-right: 0;
+    }
+
+    .jc-stat-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #eef2ff;
+        color: #3155d9;
+        font-size: 19px;
+    }
+
+    .jc-stat h2 {
+        color: #253b80;
+        font-size: 23px;
+        font-weight: 900;
+        margin: 0 0 3px;
+    }
+
+    .jc-stat p {
+        color: #94a3b8;
+        font-size: 11px;
+        margin: 0;
+    }
+
+    /* COMMON SECTION */
+
+    .jc-section {
+        padding: 75px 0;
+    }
+
+    .jc-section-heading {
+        text-align: center;
+        margin-bottom: 38px;
+    }
+
+    .jc-section-heading span {
+        color: #4f46e5;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 1.5px;
+    }
+
+    .jc-section-heading h2 {
+        color: #172554;
+        font-size: 32px;
+        font-weight: 900;
+        margin: 10px 0;
+    }
+
+    .jc-section-heading p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    /* CATEGORIES */
+
+    .jc-category-section {
+        background: #f8faff;
+    }
+
+    .jc-category-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 17px;
+    }
+
+    .jc-category-card {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        padding: 22px;
+        border: 1px solid #e9edf8;
+        border-radius: 15px;
+        background: white;
+        transition: .25s;
+    }
+
+    .jc-category-card:hover {
+        transform: translateY(-5px);
+        border-color: #c7d2fe;
+        box-shadow: 0 12px 28px rgba(49,85,217,.08);
+    }
+
+    .jc-category-icon {
+        width: 53px;
+        height: 53px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: var(--category-bg);
+        color: var(--category-color);
+        font-size: 22px;
+    }
+
+    .jc-category-card h3 {
+        color: #253b80;
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0 0 6px;
+    }
+
+    .jc-category-card p {
+        color: #94a3b8;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    /* LATEST JOBS */
+
+    .jc-jobs-section {
+        background: #ffffff;
+    }
+
+    .jc-jobs-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .jc-job-card {
+        padding: 25px;
+        border: 1px solid #e8edf7;
+        border-radius: 17px;
+        background: #ffffff;
+        box-shadow: 0 5px 20px rgba(30,41,59,.035);
+        transition: .25s;
+    }
+
+    .jc-job-card:hover {
+        transform: translateY(-5px);
+        border-color: #c7d2fe;
+        box-shadow: 0 14px 30px rgba(49,85,217,.09);
+    }
+
+    .jc-job-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 19px;
+    }
+
+    .jc-company-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #eef2ff, #ede9fe);
+        color: #4f46e5;
+        font-size: 20px;
+    }
+
+    .jc-job-type {
+        padding: 7px 11px;
+        border-radius: 20px;
+        background: #ecfdf5;
+        color: #15803d;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .jc-job-card h3 {
+        color: #1e2f69;
+        font-size: 19px;
+        font-weight: 900;
+        margin: 0 0 7px;
+    }
+
+    .jc-company-name {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 17px;
+    }
+
+    .jc-job-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 13px 20px;
+        padding: 14px 0;
+        border-top: 1px solid #f0f2f8;
+        border-bottom: 1px solid #f0f2f8;
+    }
+
+    .jc-job-details span {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .jc-job-details i {
+        color: #6475b9;
+        margin-right: 5px;
+    }
+
+    .jc-job-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .jc-job-bottom strong {
+        color: #253b80;
+        font-size: 13px;
+    }
+
+    .jc-view-job {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border-radius: 8px;
+        background: #eef2ff;
+        color: #3155d9;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .jc-view-job:hover {
+        background: #3155d9;
+        color: #ffffff;
+    }
+
+    .jc-empty-jobs {
+        grid-column: 1 / -1;
+        padding: 40px 20px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 15px;
+        background: #f8faff;
+        text-align: center;
+    }
+
+    .jc-empty-jobs i {
+        color: #6475b9;
+        font-size: 35px;
+        margin-bottom: 14px;
+    }
+
+    .jc-empty-jobs h3 {
+        color: #253b80;
+        margin-bottom: 8px;
+    }
+
+    .jc-empty-jobs p {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .jc-all-jobs {
+        text-align: center;
+        margin-top: 32px;
+    }
+
+    .jc-all-jobs a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 23px;
+        border-radius: 9px;
+        background: #253b80;
+        color: white;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+        transition: .2s;
+    }
+
+    .jc-all-jobs a:hover {
+        background: #4f46e5;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* COMPANIES */
+
+    .jc-companies {
+        padding: 48px 0;
+        background: #f8faff;
+        border-top: 1px solid #edf0f7;
+        border-bottom: 1px solid #edf0f7;
+    }
+
+    .jc-company-heading {
+        margin-bottom: 25px;
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+        text-align: center;
+    }
+
+    .jc-company-list {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 22px;
+    }
+
+    .jc-company-list div {
+        color: #64748b;
+        font-size: 19px;
+        font-weight: 900;
+        letter-spacing: -.5px;
+        transition: .2s;
+    }
+
+    .jc-company-list div:hover {
+        color: #3155d9;
+    }
+
+    /* FEATURES */
+
+    .jc-features {
+        background: #ffffff;
+    }
+
+    .jc-feature-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+    }
+
+    .jc-feature-card {
+        padding: 25px 21px;
+        border: 1px solid #e9edf7;
+        border-radius: 15px;
+        background: #ffffff;
+        transition: .25s;
+    }
+
+    .jc-feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 28px rgba(30,41,59,.07);
+    }
+
+    .jc-feature-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 19px;
+        border-radius: 14px;
+        background: #eef2ff;
+        color: #3155d9;
+        font-size: 20px;
+    }
+
+    .jc-feature-card h3 {
+        color: #253b80;
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .jc-feature-card p {
+        color: #718096;
+        font-size: 12px;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    /* CTA */
+
+    .jc-cta-section {
+        padding: 20px 22px 75px;
+        background: #ffffff;
+    }
+
+    .jc-cta {
+        position: relative;
+        overflow: hidden;
+        max-width: 1156px;
+        margin: auto;
+        padding: 55px 30px;
+        border-radius: 22px;
+        background: linear-gradient(120deg, #172554, #3155d9, #7045c7);
+        text-align: center;
+    }
+
+    .jc-cta::before,
+    .jc-cta::after {
+        content: "";
+        position: absolute;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 50%;
+    }
+
+    .jc-cta::before {
+        width: 250px;
+        height: 250px;
+        left: -90px;
+        top: -140px;
+    }
+
+    .jc-cta::after {
+        width: 220px;
+        height: 220px;
+        right: -70px;
+        bottom: -140px;
+    }
+
+    .jc-cta-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .jc-cta h2 {
+        color: white;
+        font-size: 30px;
+        font-weight: 900;
+        margin-bottom: 12px;
+    }
+
+    .jc-cta p {
+        color: #e0e7ff;
+        font-size: 14px;
+        line-height: 1.8;
+        margin-bottom: 25px;
+    }
+
+    .jc-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 23px;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #3155d9;
+        font-size: 13px;
+        font-weight: 900;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .jc-cta-btn:hover {
+        color: #4f46e5;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.15);
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 950px) {
+        .jc-hero-grid {
+            grid-template-columns: 1fr .8fr;
+            gap: 25px;
+        }
+
+        .jc-feature-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .jc-category-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 700px) {
+        .jc-hero {
+            padding: 55px 0;
+        }
+
+        .jc-hero-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .jc-hero-visual {
+            min-height: 300px;
+        }
+
+        .jc-search-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .jc-search-field {
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .jc-search-btn {
+            width: 100%;
+        }
+
+        .jc-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .jc-stat {
+            justify-content: flex-start;
+            border-right: 0;
+        }
+
+        .jc-jobs-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .jc-section {
+            padding: 55px 0;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .jc-hero h1 {
+            font-size: 36px;
+        }
+
+        .jc-category-grid,
+        .jc-feature-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .jc-section-heading h2 {
+            font-size: 25px;
+        }
+
+        .jc-stat {
+            gap: 9px;
+            padding: 7px 0;
+        }
+
+        .jc-stat-icon {
+            width: 39px;
+            height: 39px;
+            font-size: 16px;
+        }
+
+        .jc-stat h2 {
+            font-size: 19px;
+        }
+
+        .jc-floating-card {
+            padding: 10px;
+        }
+
+        .jc-float-one {
+            right: 0;
+        }
+
+        .jc-float-two {
+            left: 0;
+        }
+
+        .jc-cta h2 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="jc-home">
+
+    <!-- HERO SECTION -->
+
+    <section class="jc-hero">
+
+        <div class="jc-container jc-hero-grid">
+
+            <div>
+
+                <span class="jc-eyebrow">
+                    <i class="fa-solid fa-sparkles"></i>
+                    AI-POWERED RECRUITMENT PLATFORM
+                </span>
+
+                <h1>
+                    Discover Your<br>
+                    <span>Dream Job.</span><br>
+                    Shape Your Future.
+                </h1>
+
+                <p class="jc-hero-description">
+                    Connect with leading companies, discover opportunities
+                    that match your skills, and move confidently towards
+                    your next career milestone.
+                </p>
+
+                <form class="jc-search-panel"
+                      method="GET"
+                      action="{% url 'jobs:job_list' %}">
+
+                    <div class="jc-search-field">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text"
+                               name="search"
+                               placeholder="Job title or keywords">
+                    </div>
+
+                    <div class="jc-search-field">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <input type="text"
+                               name="location"
+                               placeholder="Location">
+                    </div>
+
+                    <button type="submit" class="jc-search-btn">
+                        Search Jobs
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </form>
+
+                <div class="jc-popular">
+                    <strong>Popular searches:</strong>
+                    <span>Python Developer</span>
+                    <span>Web Developer</span>
+                    <span>Data Analyst</span>
+                </div>
+
+            </div>
+
+            <div class="jc-hero-visual">
+
+                <div class="jc-visual-circle"></div>
+
+                <div class="jc-visual-main">
+
+                    <div class="jc-visual-icon">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+
+                    <h3>Your Future Starts Here</h3>
+
+                    <p>
+                        Discover opportunities, showcase your skills
+                        and build your professional journey.
+                    </p>
+
+                </div>
+
+                <div class="jc-floating-card jc-float-one">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <div>
+                        <strong>Career Opportunities</strong>
+                        <small>Explore your next move</small>
+                    </div>
+                </div>
+
+                <div class="jc-floating-card jc-float-two">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                    <div>
+                        <strong>Build Your Profile</strong>
+                        <small>Showcase your strengths</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- STATISTICS -->
+
+    <section class="jc-stats">
+
+        <div class="jc-container jc-stats-grid">
+
+            <div class="jc-stat">
+                <div class="jc-stat-icon">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                    <h2>500+</h2>
+                    <p>Companies</p>
+                </div>
+            </div>
+
+            <div class="jc-stat">
+                <div class="jc-stat-icon">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+                <div>
+                    <h2>2,000+</h2>
+                    <p>Job Opportunities</p>
+                </div>
+            </div>
+
+            <div class="jc-stat">
+                <div class="jc-stat-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <h2>10,000+</h2>
+                    <p>Job Seekers</p>
+                </div>
+            </div>
+
+            <div class="jc-stat">
+                <div class="jc-stat-icon">
+                    <i class="fa-solid fa-handshake"></i>
+                </div>
+                <div>
+                    <h2>1,500+</h2>
+                    <p>Successful Matches</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- JOB CATEGORIES -->
+
+    <section class="jc-section jc-category-section" id="categories">
+
+        <div class="jc-container">
+
+            <div class="jc-section-heading">
+                <span>EXPLORE OPPORTUNITIES</span>
+                <h2>Find Your Field of Opportunity</h2>
+                <p>
+                    Explore career categories and discover roles
+                    that match your skills and interests.
+                </p>
+            </div>
+
+            <div class="jc-category-grid">
+
+                <div class="jc-category-card">
+                    <div class="jc-category-icon"
+                         style="--category-bg:#eef2ff;--category-color:#3155d9;">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <div>
+                        <h3>Software Development</h3>
+                        <p>120+ Jobs</p>
+                    </div>
+                </div>
+
+                <div class="jc-category-card">
+                    <div class="jc-category-icon"
+                         style="--category-bg:#ecfdf5;--category-color:#059669;">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <h3>Data Analytics</h3>
+                        <p>85+ Jobs</p>
+                    </div>
+                </div>
+
+                <div class="jc-category-card">
+                    <div class="jc-category-icon"
+                         style="--category-bg:#fdf2f8;--category-color:#db2777;">
+                        <i class="fa-solid fa-palette"></i>
+                    </div>
+                    <div>
+                        <h3>UI/UX Design</h3>
+                        <p>60+ Jobs</p>
+                    </div>
+                </div>
+
+                <div class="jc-category-card">
+                    <div class="jc-category-icon"
+                         style="--category-bg:#ecfeff;--category-color:#0891b2;">
+                        <i class="fa-solid fa-cloud"></i>
+                    </div>
+                    <div>
+                        <h3>Cloud Computing</h3>
+                        <p>75+ Jobs</p>
+                    </div>
+                </div>
+
+                <div class="jc-category-card">
+                    <div class="jc-category-icon"
+                         style="--category-bg:#fff7ed;--category-color:#ea580c;">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3>Cyber Security</h3>
+                        <p>45+ Jobs</p>
+                    </div>
+                </div>
+
+                <div class="jc-category-card">
+                    <div class="jc-category-icon"
+                         style="--category-bg:#f5f3ff;--category-color:#7c3aed;">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <h3>Digital Marketing</h3>
+                        <p>90+ Jobs</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- LATEST JOBS -->
+
+    <section class="jc-section jc-jobs-section" id="jobs">
+
+        <div class="jc-container">
+
+            <div class="jc-section-heading">
+                <span>CAREER OPPORTUNITIES</span>
+                <h2>Explore Latest Jobs</h2>
+                <p>
+                    Discover opportunities recently posted by recruiters
+                    on JobConnect.
+                </p>
+            </div>
+
+            <div class="jc-jobs-grid">
+
+                {% for job in latest_jobs %}
+
+                    <div class="jc-job-card">
+
+                        <div class="jc-job-top">
+                            <div class="jc-company-icon">
+                                <i class="fa-solid fa-briefcase"></i>
+                            </div>
+
+                            <span class="jc-job-type">
+                                {{ job.job_type }}
+                            </span>
+                        </div>
+
+                        <h3>{{ job.title }}</h3>
+
+                        <p class="jc-company-name">
+                            {{ job.company_name }}
+                        </p>
+
+                        <div class="jc-job-details">
+
+                            <span>
+                                <i class="fa-solid fa-location-dot"></i>
+                                {{ job.location }}
+                            </span>
+
+                            <span>
+                                <i class="fa-solid fa-user-clock"></i>
+                                {{ job.experience }}
+                            </span>
+
+                        </div>
+
+                        <div class="jc-job-bottom">
+
+                            <strong>
+                                {% if job.salary %}
+                                    {{ job.salary }}
+                                {% else %}
+                                    Salary not disclosed
+                                {% endif %}
+                            </strong>
+
+                            <a href="{% url 'jobs:job_detail' job.id %}"
+                               class="jc-view-job">
+                                View Job
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="jc-empty-jobs">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <h3>No Jobs Available</h3>
+                        <p>
+                            New job opportunities will appear here
+                            when recruiters publish them.
+                        </p>
+                        <a href="{% url 'jobs:job_list' %}"
+                           class="jc-search-btn">
+                            Browse Jobs
+                        </a>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="jc-all-jobs">
+                <a href="{% url 'jobs:job_list' %}">
+                    Explore All Jobs
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- COMPANY SHOWCASE -->
+
+    <section class="jc-companies">
+
+        <div class="jc-container">
+
+            <p class="jc-company-heading">
+                COMPANIES FEATURED ACROSS OUR NETWORK
+            </p>
+
+            <div class="jc-company-list">
+                <div>Google</div>
+                <div>Microsoft</div>
+                <div>Infosys</div>
+                <div>Accenture</div>
+                <div>Amazon</div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- PLATFORM FEATURES -->
+
+    <section class="jc-section jc-features" id="about">
+
+        <div class="jc-container">
+
+            <div class="jc-section-heading">
+                <span>WHY JOBCONNECT?</span>
+                <h2>Your Career, Supported at Every Step</h2>
+                <p>
+                    Explore smart tools designed to make your
+                    job search and recruitment journey easier.
+                </p>
+            </div>
+
+            <div class="jc-feature-grid">
+
+                <div class="jc-feature-card">
+                    <div class="jc-feature-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <h3>AI-Powered Matching</h3>
+                    <p>
+                        Discover job opportunities based on your
+                        skills and professional profile.
+                    </p>
+                </div>
+
+                <div class="jc-feature-card">
+                    <div class="jc-feature-icon">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                    </div>
+                    <h3>Resume Analysis</h3>
+                    <p>
+                        Understand your resume strengths and identify
+                        areas where you can improve.
+                    </p>
+                </div>
+
+                <div class="jc-feature-card">
+                    <div class="jc-feature-icon">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <h3>Smart Notifications</h3>
+                    <p>
+                        Stay informed about applications, interviews
+                        and new career opportunities.
+                    </p>
+                </div>
+
+                <div class="jc-feature-card">
+                    <div class="jc-feature-icon">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h3>Secure Platform</h3>
+                    <p>
+                        Access a platform designed with account
+                        security and user-focused workflows.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CALL TO ACTION -->
+
+    <section class="jc-cta-section">
+
+        <div class="jc-cta">
+
+            <div class="jc-cta-content">
+
+                <h2>Ready for Your Next Career Move?</h2>
+
+                <p>
+                    Create your profile, explore opportunities and
+                    take the next step towards your dream career.
+                </p>
+
+                <a href="{% url 'jobs:job_list' %}" class="jc-cta-btn">
+                    Get Started
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

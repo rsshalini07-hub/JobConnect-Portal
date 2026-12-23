@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Offers | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+    .recruiter-offers-section {
+        min-height: 75vh;
+        padding: 45px 20px;
+        background: #f4f7ff;
+    }
+
+    .offers-container {
+        max-width: 1150px;
+        margin: auto;
+    }
+
+    .offers-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+
+    .offers-header h1 {
+        color: #253b80;
+        font-size: 30px;
+        margin-bottom: 8px;
+    }
+
+    .offers-header p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .header-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e0e7ff;
+        color: #4338ca;
+        border-radius: 16px;
+        font-size: 27px;
+    }
+
+    .offer-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 18px;
+        margin-bottom: 35px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 13px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.05);
+        border-left: 5px solid #3155d9;
+    }
+
+    .stat-card span {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .stat-card h2 {
+        color: #253b80;
+        font-size: 30px;
+        margin: 10px 0 0;
+    }
+
+    .stat-pending {
+        border-left-color: #f59e0b;
+    }
+
+    .stat-accepted {
+        border-left-color: #16a34a;
+    }
+
+    .stat-rejected {
+        border-left-color: #dc2626;
+    }
+
+    .section-title {
+        color: #253b80;
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    .offer-card {
+        background: white;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,.06);
+        overflow: hidden;
+        transition: .3s;
+    }
+
+    .offer-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 9px 25px rgba(37,59,128,.10);
+    }
+
+    .offer-card-top {
+        padding: 22px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        background: #f8faff;
+        border-bottom: 1px solid #e8edf7;
+    }
+
+    .offer-card-top h3 {
+        color: #253b80;
+        font-size: 20px;
+        margin: 0;
+    }
+
+    .company-name {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 7px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 8px 15px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-accepted {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-withdrawn,
+    .status-expired {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .offer-card-body {
+        padding: 25px;
+    }
+
+    .offer-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 20px;
+    }
+
+    .offer-detail-item span {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 7px;
+    }
+
+    .offer-detail-item strong {
+        color: #334155;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .salary-text {
+        color: #15803d !important;
+        font-size: 17px !important;
+    }
+
+    .offer-card-footer {
+        padding: 15px 25px;
+        border-top: 1px solid #e8edf7;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .view-offer-btn {
+        display: inline-block;
+        background: linear-gradient(135deg, #3155d9, #6546c7);
+        color: white;
+        padding: 11px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+    .view-offer-btn:hover {
+        opacity: .9;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        background: white;
+        text-align: center;
+        padding: 55px 20px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,.05);
+    }
+
+    .empty-state i {
+        color: #a5b4fc;
+        font-size: 48px;
+        margin-bottom: 18px;
+    }
+
+    .empty-state h3 {
+        color: #253b80;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #64748b;
+    }
+
+    @media(max-width: 600px) {
+        .recruiter-offers-section {
+            padding: 30px 15px;
+        }
+
+        .offers-header h1 {
+            font-size: 25px;
+        }
+
+        .offer-card-body {
+            padding: 20px;
+        }
+
+        .offer-card-footer {
+            justify-content: stretch;
+        }
+
+        .view-offer-btn {
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<section class="recruiter-offers-section">
+
+    <div class="offers-container">
+
+        <div class="offers-header">
+
+            <div>
+                <h1>
+                    <i class="fa-solid fa-file-signature"></i>
+                    My Job Offers
+                </h1>
+
+                <p>
+                    Manage and track employment offers sent to your candidates.
+                </p>
+            </div>
+
+            <div class="header-icon">
+                <i class="fa-solid fa-handshake"></i>
+            </div>
+
+        </div>
+
+        <!-- Offer Statistics -->
+
+        <div class="offer-stats">
+
+            <div class="stat-card">
+                <span>Total Offers</span>
+                <h2>{{ total_offers }}</h2>
+            </div>
+
+            <div class="stat-card stat-pending">
+                <span>Pending Offers</span>
+                <h2>{{ pending_offers }}</h2>
+            </div>
+
+            <div class="stat-card stat-accepted">
+                <span>Accepted Offers</span>
+                <h2>{{ accepted_offers }}</h2>
+            </div>
+
+            <div class="stat-card stat-rejected">
+                <span>Rejected Offers</span>
+                <h2>{{ rejected_offers }}</h2>
+            </div>
+
+        </div>
+
+        <h2 class="section-title">
+            <i class="fa-solid fa-list-check"></i>
+            Offer Records
+        </h2>
+
+        {% for offer in offers %}
+
+            <div class="offer-card">
+
+                <div class="offer-card-top">
+
+                    <div>
+                        <h3>{{ offer.application.job.title }}</h3>
+
+                        <div class="company-name">
+                            <i class="fa-solid fa-building"></i>
+                            {{ offer.application.job.company_name }}
+                        </div>
+                    </div>
+
+                    <span class="status-badge
+                        {% if offer.status == 'Pending' %}
+                            status-pending
+                        {% elif offer.status == 'Accepted' %}
+                            status-accepted
+                        {% elif offer.status == 'Rejected' %}
+                            status-rejected
+                        {% elif offer.status == 'Withdrawn' %}
+                            status-withdrawn
+                        {% elif offer.status == 'Expired' %}
+                            status-expired
+                        {% endif %}">
+                        {{ offer.status }}
+                    </span>
+
+                </div>
+
+                <div class="offer-card-body">
+
+                    <div class="offer-details-grid">
+
+                        <div class="offer-detail-item">
+                            <span>Candidate</span>
+                            <strong>
+                                {{ offer.application.candidate.get_full_name|default:offer.application.candidate.username }}
+                            </strong>
+                        </div>
+
+                        <div class="offer-detail-item">
+                            <span>Email Address</span>
+                            <strong>
+                                {{ offer.application.candidate.email }}
+                            </strong>
+                        </div>
+
+                        <div class="offer-detail-item">
+                            <span>Offered Salary</span>
+                            <strong class="salary-text">
+                                ₹{{ offer.offered_salary }}
+                            </strong>
+                        </div>
+
+                        <div class="offer-detail-item">
+                            <span>Joining Date</span>
+                            <strong>
+                                {{ offer.joining_date|date:"d M Y" }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="offer-card-footer">
+
+                    <a href="{% url 'offers:detail' offer.id %}"
+                       class="view-offer-btn">
+
+                        View Offer
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+
+                <i class="fa-solid fa-file-circle-xmark"></i>
+
+                <h3>No Job Offers Yet</h3>
+
+                <p>
+                    Job offers created for selected candidates
+                    will appear here.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

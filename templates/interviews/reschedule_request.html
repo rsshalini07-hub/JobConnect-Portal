@@ -1,0 +1,448 @@
+{% extends "base.html" %}
+
+{% block title %}Request Interview Reschedule | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.reschedule-page {
+    max-width: 1100px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+.reschedule-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #172b69, #3155d9, #7863df);
+    color: white;
+    margin-bottom: 27px;
+}
+
+.reschedule-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -65px;
+    top: -110px;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 15px;
+    background: rgba(255,255,255,.16);
+    border-radius: 25px;
+    color: #e5eaff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.reschedule-hero h1 {
+    color: white;
+    font-size: 29px;
+    margin: 0 0 12px;
+}
+
+.reschedule-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 650px;
+}
+
+.reschedule-grid {
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.reschedule-card {
+    background: white;
+    border: 1px solid #e7ebf4;
+    border-radius: 17px;
+    padding: 27px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.045);
+}
+
+.section-title {
+    color: #263b7e;
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.section-subtitle {
+    color: #8994a8;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0 0 23px;
+}
+
+.interview-title {
+    color: #293f87;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.company-name {
+    color: #8490a5;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.info-item {
+    padding: 15px;
+    background: #f7f8fc;
+    border: 1px solid #edf0f6;
+    border-radius: 11px;
+    margin-bottom: 12px;
+}
+
+.info-item span {
+    display: block;
+    color: #8994a8;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.info-item strong {
+    color: #34446e;
+    font-size: 13px;
+}
+
+.status-badge {
+    display: inline-block;
+    background: #fff4df;
+    color: #b7791f;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group label {
+    display: block;
+    color: #34446e;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #dfe5f0;
+    border-radius: 10px;
+    background: #f9faff;
+    color: #34446e;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: .2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: #6579ed;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(101,121,237,.12);
+}
+
+.form-group textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.form-group input[type="datetime-local"] {
+    min-height: 46px;
+}
+
+.field-error,
+.errorlist {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 7px;
+    padding-left: 0;
+    list-style: none;
+}
+
+.errorlist li {
+    margin-bottom: 4px;
+}
+
+.form-error {
+    background: #fff1f1;
+    color: #bd3333;
+    border: 1px solid #ffdada;
+    border-radius: 9px;
+    padding: 13px;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+.notice-box {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 11px;
+    padding: 15px;
+    margin-bottom: 22px;
+}
+
+.notice-icon {
+    font-size: 19px;
+}
+
+.notice-box p {
+    color: #536582;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 25px;
+}
+
+.submit-btn,
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 20px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.submit-btn {
+    border: none;
+    color: white;
+    background: linear-gradient(110deg, #3155d9, #6579ed);
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px rgba(49,85,217,.23);
+}
+
+.back-btn {
+    background: #f1f3f9;
+    color: #53617c !important;
+    border: 1px solid #e2e7f0;
+}
+
+.back-btn:hover {
+    background: #e8ecf7;
+}
+
+@media(max-width: 750px) {
+    .reschedule-page {
+        padding: 13px;
+    }
+
+    .reschedule-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reschedule-hero {
+        padding: 28px 22px;
+    }
+
+    .reschedule-hero h1 {
+        font-size: 24px;
+    }
+
+    .reschedule-card {
+        padding: 20px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .submit-btn,
+    .back-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="reschedule-page">
+
+    <!-- HERO -->
+    <section class="reschedule-hero">
+
+        <span class="hero-label">
+            JOBCONNECT · INTERVIEW MANAGEMENT
+        </span>
+
+        <h1>Request Interview Reschedule</h1>
+
+        <p>
+            Need to change your interview schedule?
+            Submit a reschedule request with your preferred date
+            and time. The recruiter will review your request.
+        </p>
+
+    </section>
+
+    <div class="reschedule-grid">
+
+        <!-- INTERVIEW INFORMATION -->
+        <section class="reschedule-card">
+
+            <h2 class="section-title">Interview Information</h2>
+
+            <p class="section-subtitle">
+                Review your current interview schedule before submitting a request.
+            </p>
+
+            <h3 class="interview-title">
+                {{ interview.application.job.title }}
+            </h3>
+
+            <p class="company-name">
+                {{ interview.application.job.company_name }}
+            </p>
+
+            <div class="info-item">
+                <span>Interview Round</span>
+                <strong>{{ interview.interview_round }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Current Date & Time</span>
+                <strong>
+                    {{ interview.scheduled_at|date:"d M Y, h:i A" }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <span>Interview Mode</span>
+                <strong>{{ interview.get_mode_display }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Interviewer</span>
+                <strong>{{ interview.interviewer_name|default:"Not specified" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Current Status</span>
+                <span class="status-badge">
+                    {{ interview.get_status_display }}
+                </span>
+            </div>
+
+        </section>
+
+        <!-- RESCHEDULE FORM -->
+        <section class="reschedule-card">
+
+            <h2 class="section-title">New Schedule Request</h2>
+
+            <p class="section-subtitle">
+                Select your preferred date and time and provide a reason.
+            </p>
+
+            <div class="notice-box">
+                <span class="notice-icon">ℹ️</span>
+                <p>
+                    Your interview schedule will not change immediately.
+                    The recruiter must approve your request before the
+                    new date and time become active.
+                </p>
+            </div>
+
+            <form method="POST" novalidate>
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div class="form-group">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span style="color:#dc2626;">*</span>
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small style="display:block;color:#929db0;font-size:11px;margin-top:7px;">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div class="field-error">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="form-actions">
+
+                    <button type="submit" class="submit-btn">
+                        ✓ Submit Reschedule Request
+                    </button>
+
+                    <a href="{% url 'interviews:candidate_interviews' %}"
+                       class="back-btn">
+                        ← Back to My Interviews
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Take Assessment | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.take-container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.take-header {
+    background: linear-gradient(135deg, #253b80, #6546c7);
+    color: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.take-header h1 {
+    color: white;
+}
+
+.timer {
+    font-size: 24px;
+    font-weight: 800;
+    color: #facc15;
+    margin-top: 15px;
+}
+
+.question-card {
+    background: white;
+    padding: 25px;
+    border-radius: 13px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.06);
+}
+
+.question-card h3 {
+    color: #253b80;
+    margin-bottom: 18px;
+}
+
+.option-label {
+    display: block;
+    padding: 12px;
+    background: #f1f5ff;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+
+.option-label:hover {
+    background: #e0e7ff;
+}
+
+.submit-btn {
+    background: #3155d9;
+    color: white;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media(max-width: 600px) {
+    .take-container {
+        padding: 12px;
+    }
+
+    .take-header,
+    .question-card {
+        padding: 18px;
+    }
+
+    .submit-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="take-container">
+
+    <div class="take-header">
+
+        <h1>{{ assessment.title }}</h1>
+
+        <p>
+            Answer all questions before the timer ends.
+        </p>
+
+        <div class="timer">
+            Time Left:
+            <span
+                id="timer"
+                data-remaining="{{ remaining_seconds|default:0 }}"
+            >
+                Loading...
+            </span>
+        </div>
+
+    </div>
+
+    <form method="POST" id="assessmentForm">
+
+        {% csrf_token %}
+
+        <!-- IMPORTANT: Submission type marker -->
+        <input
+            type="hidden"
+            name="submission_type"
+            id="submissionType"
+            value="manual"
+        >
+
+        {% for question in questions %}
+
+            <div class="question-card">
+
+                <h3>
+                    {{ forloop.counter }}.
+                    {{ question.question_text }}
+                </h3>
+
+                <p>
+                    Marks: {{ question.marks }}
+                </p>
+
+                {% for option in question.options.all %}
+
+                    <label class="option-label">
+
+                        <input
+                            type="radio"
+                            name="question_{{ question.id }}"
+                            value="{{ option.id }}"
+                        >
+
+                        {{ option.option_text }}
+
+                    </label>
+
+                {% empty %}
+
+                    <p>No options available for this question.</p>
+
+                {% endfor %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="question-card">
+                <p>No questions are available.</p>
+            </div>
+
+        {% endfor %}
+
+        <button
+            type="submit"
+            class="submit-btn"
+            id="submitBtn"
+        >
+            Submit Assessment
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const timerElement = document.getElementById("timer");
+    const form = document.getElementById("assessmentForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const submissionType = document.getElementById("submissionType");
+
+    if (!timerElement || !form || !submitBtn || !submissionType) {
+        console.error("Assessment timer or form element not found.");
+        return;
+    }
+
+    let remainingSeconds = Number(timerElement.dataset.remaining);
+
+    if (!Number.isFinite(remainingSeconds) || remainingSeconds < 0) {
+        timerElement.textContent = "Timer unavailable";
+        submitBtn.disabled = true;
+        return;
+    }
+
+    let submitted = false;
+    let timerInterval = null;
+
+    function updateTimer() {
+
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
+
+        timerElement.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+    }
+
+    function submitAutomatically() {
+
+        if (submitted) {
+            return;
+        }
+
+        submitted = true;
+
+        if (timerInterval !== null) {
+            clearInterval(timerInterval);
+        }
+
+        // Tell Django that the timer expired.
+        submissionType.value = "timeout";
+
+        timerElement.textContent = "00:00";
+        submitBtn.disabled = true;
+
+        // Submit without the manual confirmation dialog.
+        HTMLFormElement.prototype.submit.call(form);
+    }
+
+    form.addEventListener("submit", function (event) {
+
+        if (submitted) {
+            event.preventDefault();
+            return;
+        }
+
+        if (!confirm("Are you sure you want to submit this assessment?")) {
+            event.preventDefault();
+            return;
+        }
+
+        submitted = true;
+
+        // Normal candidate submission.
+        submissionType.value = "manual";
+
+        submitBtn.disabled = true;
+
+        if (timerInterval !== null) {
+            clearInterval(timerInterval);
+        }
+
+    });
+
+    if (remainingSeconds <= 0) {
+        submitAutomatically();
+        return;
+    }
+
+    updateTimer();
+
+    timerInterval = setInterval(function () {
+
+        remainingSeconds--;
+
+        updateTimer();
+
+        if (remainingSeconds <= 0) {
+            submitAutomatically();
+        }
+
+    }, 1000);
+
+});
+</script>
+
+{% endblock %}

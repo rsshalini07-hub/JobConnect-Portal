@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+
+{% block title %}Interview Feedback | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+    .feedback-page {
+        min-height: 80vh;
+        padding: 45px 20px 65px;
+        background: #f5f7ff;
+    }
+
+    .feedback-container {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .feedback-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 35px;
+        margin-bottom: 25px;
+        border-radius: 20px;
+        background: linear-gradient(125deg, #172554, #3155d9, #7045c7);
+        color: white;
+        box-shadow: 0 12px 30px rgba(37, 59, 128, 0.16);
+    }
+
+    .feedback-hero::after {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        right: -55px;
+        top: -90px;
+        border: 30px solid rgba(255,255,255,0.08);
+        border-radius: 50%;
+    }
+
+    .hero-label {
+        display: inline-block;
+        padding: 7px 13px;
+        margin-bottom: 14px;
+        border-radius: 25px;
+        background: rgba(255,255,255,0.14);
+        color: #e0e7ff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .feedback-hero h1 {
+        position: relative;
+        z-index: 1;
+        color: white;
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0 0 9px;
+    }
+
+    .feedback-hero p {
+        position: relative;
+        z-index: 1;
+        color: #e0e7ff;
+        font-size: 14px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    .feedback-card {
+        padding: 30px;
+        margin-bottom: 22px;
+        border: 1px solid #e8ecf7;
+        border-radius: 17px;
+        background: white;
+        box-shadow: 0 7px 24px rgba(30,41,59,0.05);
+    }
+
+    .job-info {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        padding: 20px;
+        margin-bottom: 27px;
+        border: 1px solid #e0e7ff;
+        border-radius: 13px;
+        background: #f5f7ff;
+    }
+
+    .job-icon {
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #dbeafe, #ede9fe);
+        color: #4f46e5;
+        font-size: 22px;
+    }
+
+    .job-info h2 {
+        color: #253b80;
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0 0 6px;
+    }
+
+    .job-info p {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding-bottom: 17px;
+        margin-bottom: 23px;
+        border-bottom: 1px solid #edf0f7;
+    }
+
+    .section-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 17px;
+    }
+
+    .section-heading h3 {
+        color: #253b80;
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 4px;
+    }
+
+    .section-heading p {
+        color: #94a3b8;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .feedback-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 21px;
+    }
+
+    .feedback-field {
+        min-width: 0;
+    }
+
+    .feedback-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .feedback-field label {
+        display: block;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .feedback-field input,
+    .feedback-field select,
+    .feedback-field textarea {
+        display: block;
+        width: 100%;
+        min-height: 47px;
+        padding: 12px 14px;
+        border: 1px solid #dbe2ef;
+        border-radius: 9px;
+        background: #fafbff;
+        color: #334155;
+        font-family: inherit;
+        font-size: 14px;
+        box-sizing: border-box;
+        outline: none;
+        transition: 0.2s ease;
+    }
+
+    .feedback-field textarea {
+        min-height: 130px;
+        resize: vertical;
+        line-height: 1.7;
+    }
+
+    .feedback-field input:focus,
+    .feedback-field select:focus,
+    .feedback-field textarea:focus {
+        border-color: #6478e8;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(49,85,217,0.09);
+    }
+
+    .feedback-field .helptext {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .feedback-field .errorlist {
+        padding: 0;
+        margin: 7px 0;
+        list-style: none;
+        color: #dc2626;
+        font-size: 12px;
+    }
+
+    .field-error {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .nonfield-errors {
+        padding: 14px 17px;
+        margin-bottom: 20px;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        background: #fff1f2;
+        color: #b91c1c;
+        font-size: 13px;
+    }
+
+    .feedback-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 15px;
+        margin-top: 23px;
+        border: 1px solid #dbeafe;
+        border-radius: 10px;
+        background: #f0f6ff;
+        color: #526581;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .feedback-note i {
+        margin-top: 2px;
+        color: #3155d9;
+    }
+
+    .feedback-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .save-btn,
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 46px;
+        padding: 12px 23px;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .save-btn {
+        border: none;
+        background: linear-gradient(120deg, #3155d9, #7045c7);
+        color: white;
+    }
+
+    .save-btn:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 17px rgba(49,85,217,0.2);
+    }
+
+    .back-btn {
+        border: 1px solid #d8deeb;
+        background: #f8faff;
+        color: #475569;
+    }
+
+    .back-btn:hover {
+        border-color: #a5b4fc;
+        background: #eef2ff;
+        color: #3155d9;
+    }
+
+    @media(max-width: 600px) {
+        .feedback-page {
+            padding: 28px 14px 45px;
+        }
+
+        .feedback-hero {
+            padding: 27px 22px;
+        }
+
+        .feedback-hero h1 {
+            font-size: 25px;
+        }
+
+        .feedback-card {
+            padding: 21px;
+        }
+
+        .feedback-fields {
+            grid-template-columns: 1fr;
+            gap: 17px;
+        }
+
+        .feedback-field.full-width {
+            grid-column: auto;
+        }
+
+        .feedback-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .save-btn,
+        .back-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<section class="feedback-page">
+
+    <div class="feedback-container">
+
+        <div class="feedback-hero">
+
+            <span class="hero-label">
+                <i class="fa-solid fa-star"></i>
+                RECRUITMENT MANAGEMENT
+            </span>
+
+            <h1>Interview Feedback & Result</h1>
+
+            <p>
+                Evaluate candidate performance, record feedback
+                and update the final interview result.
+            </p>
+
+        </div>
+
+        <div class="feedback-card">
+
+            <div class="job-info">
+
+                <div class="job-icon">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+
+                <div>
+                    <h2>{{ interview.application.job.title }}</h2>
+
+                    <p>
+                        <i class="fa-solid fa-user"></i>
+                        Candidate:
+                        {{ interview.application.candidate.get_full_name|default:interview.application.candidate.username }}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+
+                <div class="section-icon">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+
+                <div>
+                    <h3>Evaluation Details</h3>
+                    <p>Update interview status, ratings and candidate feedback.</p>
+                </div>
+
+            </div>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="nonfield-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="feedback-fields">
+
+                    {% for field in form %}
+
+                        <div class="feedback-field
+                            {% if field.name == 'feedback' or field.name == 'notes' %}full-width{% endif %}">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <span class="helptext">
+                                    {{ field.help_text }}
+                                </span>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="field-error">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="feedback-note">
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    <span>
+                        Provide accurate ratings and constructive feedback.
+                        The candidate can view the recorded interview result
+                        and feedback.
+                    </span>
+                </div>
+
+                <div class="feedback-actions">
+
+                    <button type="submit" class="save-btn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save Feedback
+                    </button>
+
+                    <a href="{% url 'interviews:interview_detail' interview.id %}"
+                       class="back-btn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Back to Interview Details
+                    </a>
+
+                    <a href="{% url 'interviews:recruiter_interviews' %}"
+                       class="back-btn">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        All Interviews
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

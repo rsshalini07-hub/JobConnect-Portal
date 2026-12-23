@@ -1,0 +1,599 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-page {
+    max-width: 1300px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+.admin-hero {
+    background: linear-gradient(120deg, #111c45, #293c91, #6956d9);
+    padding: 38px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+}
+
+.admin-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: -65px;
+    top: -115px;
+}
+
+.admin-label {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    padding: 8px 14px;
+    border-radius: 25px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.admin-hero h1 {
+    color: white;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.admin-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 5px 18px rgba(30,50,100,.04);
+    transition: .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(30,50,100,.09);
+}
+
+.stat-card span {
+    color: #8490a5;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.stat-card h2 {
+    color: #293f91;
+    font-size: 30px;
+    margin: 13px 0 0;
+}
+
+.stat-card small {
+    display: block;
+    color: #9aa4b6;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.stat-card.green h2 { color: #15945a; }
+.stat-card.orange h2 { color: #d18a22; }
+.stat-card.red h2 { color: #dc4545; }
+.stat-card.purple h2 { color: #8051cc; }
+
+.section-card {
+    background: white;
+    border: 1px solid #e8ecf4;
+    border-radius: 17px;
+    padding: 25px;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.035);
+}
+
+.section-title {
+    color: #293e7d;
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.section-subtitle {
+    color: #8994a8;
+    font-size: 12px;
+    margin-bottom: 22px;
+}
+
+.verification-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.verification-box {
+    background: #f7f8fc;
+    padding: 19px;
+    border-radius: 12px;
+    border: 1px solid #edf0f6;
+}
+
+.verification-box span {
+    display: block;
+    color: #8994a8;
+    font-size: 12px;
+}
+
+.verification-box h3 {
+    margin: 10px 0 0;
+    color: #293f91;
+    font-size: 25px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+.admin-table th {
+    background: #f2f5ff;
+    color: #354b91;
+    padding: 14px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.admin-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #edf0f6;
+    color: #596780;
+    font-size: 13px;
+}
+
+.admin-table td strong {
+    color: #293e7d;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.status.Pending {
+    background: #fff4df;
+    color: #b7791f;
+}
+
+.status.Approved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status.Rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px !important;
+    color: #8994a8 !important;
+}
+
+.admin-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.admin-link {
+    display: inline-block;
+    padding: 12px 17px;
+    background: #eef2ff;
+    color: #354b91;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.admin-link:hover {
+    background: #354b91;
+    color: white;
+}
+
+@media(max-width: 950px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .verification-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 550px) {
+    .admin-page {
+        padding: 12px;
+    }
+
+    .admin-hero {
+        padding: 27px 20px;
+    }
+
+    .admin-hero h1 {
+        font-size: 24px;
+    }
+
+    .stats-grid,
+    .verification-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-card {
+        padding: 17px;
+    }
+}
+</style>
+
+<div class="admin-page">
+
+    <!-- HERO -->
+
+    <section class="admin-hero">
+
+        <span class="admin-label">
+            JOBCONNECT · ADMINISTRATION
+        </span>
+
+        <h1>Admin Dashboard</h1>
+
+        <p>
+            Monitor platform activity, manage users,
+            track recruitment performance and review company verifications.
+        </p>
+
+    </section>
+
+    <!-- QUICK LINKS -->
+    <div class="admin-links">
+
+    <a href="/admin/" class="admin-link">
+        Django Admin Panel →
+    </a>
+
+    <a href="/recruiter/company-verification/"
+       class="admin-link">
+        Company Verifications →
+    </a>
+
+    <a href="/analytics/" class="admin-link">
+        Interview Analytics →
+    </a>
+
+    <a href="/admin-dashboard/activity-logs/"
+       class="admin-link">
+        Activity Logs →
+    </a>
+
+</div>
+    
+
+    <!-- USER STATISTICS -->
+
+    <h2 class="section-title">User Overview</h2>
+
+    <p class="section-subtitle">
+        Total registered users and account categories.
+    </p>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Users</span>
+            <h2>{{ total_users }}</h2>
+            <small>All registered accounts</small>
+        </div>
+
+        <div class="stat-card green">
+            <span>Total Candidates</span>
+            <h2>{{ total_candidates }}</h2>
+            <small>Candidate accounts</small>
+        </div>
+
+        <div class="stat-card purple">
+            <span>Total Recruiters</span>
+            <h2>{{ total_recruiters }}</h2>
+            <small>Recruiter accounts</small>
+        </div>
+
+        <div class="stat-card orange">
+            <span>Total Jobs</span>
+            <h2>{{ total_jobs }}</h2>
+            <small>All job postings</small>
+        </div>
+
+    </section>
+
+    <!-- JOB STATISTICS -->
+
+    <h2 class="section-title">Recruitment Overview</h2>
+
+    <p class="section-subtitle">
+        Current job posting and application statistics.
+    </p>
+
+    <section class="stats-grid">
+
+        <div class="stat-card green">
+            <span>Active Jobs</span>
+            <h2>{{ active_jobs }}</h2>
+            <small>Visible job postings</small>
+        </div>
+
+        <div class="stat-card red">
+            <span>Inactive Jobs</span>
+            <h2>{{ inactive_jobs }}</h2>
+            <small>Hidden job postings</small>
+        </div>
+
+        <div class="stat-card purple">
+            <span>Total Applications</span>
+            <h2>{{ total_applications }}</h2>
+            <small>Applications received</small>
+        </div>
+
+        <div class="stat-card">
+            <span>Company Requests</span>
+            <h2>{{ total_verifications }}</h2>
+            <small>Total verification requests</small>
+        </div>
+
+    </section>
+
+    <!-- COMPANY VERIFICATION -->
+
+    <div class="section-card">
+
+        <h2 class="section-title">
+            Company Verification Overview
+        </h2>
+
+        <p class="section-subtitle">
+            Monitor company verification requests and their current status.
+        </p>
+
+        <div class="verification-grid">
+
+            <div class="verification-box">
+                <span>Pending Requests</span>
+                <h3>{{ pending_verifications }}</h3>
+            </div>
+
+            <div class="verification-box">
+                <span>Approved Companies</span>
+                <h3>{{ approved_companies }}</h3>
+            </div>
+
+            <div class="verification-box">
+                <span>Rejected Companies</span>
+                <h3>{{ rejected_companies }}</h3>
+            </div>
+
+            <div class="verification-box">
+                <span>Total Requests</span>
+                <h3>{{ total_verifications }}</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- RECENT USERS -->
+
+    <div class="section-card">
+
+        <h2 class="section-title">Recently Registered Users</h2>
+
+        <p class="section-subtitle">
+            Latest user registrations on JobConnect.
+        </p>
+
+        <div class="table-wrap">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Date Joined</th>
+                        <th>Account Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in recent_users %}
+
+                        <tr>
+                            <td><strong>{{ user.username }}</strong></td>
+                            <td>{{ user.email|default:"Not provided" }}</td>
+                            <td>{{ user.date_joined|date:"d M Y" }}</td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="status Approved">Active</span>
+                                {% else %}
+                                    <span class="status Rejected">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No users registered yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- RECENT JOBS -->
+
+    <div class="section-card">
+
+        <h2 class="section-title">Recent Job Postings</h2>
+
+        <p class="section-subtitle">
+            Latest opportunities added by recruiters.
+        </p>
+
+        <div class="table-wrap">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Posted Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for job in recent_jobs %}
+
+                        <tr>
+                            <td><strong>{{ job.title }}</strong></td>
+                            <td>{{ job.company_name }}</td>
+                            <td>{{ job.location }}</td>
+                            <td>
+                                {% if job.is_active %}
+                                    <span class="status Approved">Active</span>
+                                {% else %}
+                                    <span class="status Rejected">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ job.created_at|date:"d M Y" }}</td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                No job postings available.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- RECENT VERIFICATIONS -->
+
+    <div class="section-card">
+
+        <h2 class="section-title">Recent Company Verification Requests</h2>
+
+        <p class="section-subtitle">
+            Latest company verification submissions.
+        </p>
+
+        <div class="table-wrap">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Recruiter</th>
+                        <th>Registration Number</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in recent_verifications %}
+
+                        <tr>
+                            <td><strong>{{ item.company_name }}</strong></td>
+                            <td>{{ item.user.username }}</td>
+                            <td>{{ item.registration_number }}</td>
+                            <td>
+                                <span class="status {{ item.status }}">
+                                    {{ item.status }}
+                                </span>
+                            </td>
+                            <td>{{ item.submitted_at|date:"d M Y" }}</td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                No company verification requests available.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

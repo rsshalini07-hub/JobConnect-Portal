@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.auth-container {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 15px;
+    background: linear-gradient(120deg, #eef0ff, #f8f3ff);
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    padding: 40px;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(40, 35, 100, .12);
+}
+
+.auth-box h2 {
+    text-align: center;
+    color: #302a80;
+    margin-bottom: 10px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: #777f98;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.auth-box label {
+    display: block;
+    margin: 17px 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.auth-box input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dedff0;
+    border-radius: 8px;
+    outline: none;
+}
+
+.auth-box input:focus {
+    border-color: #7654e9;
+}
+
+.auth-box button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(120deg, #5146d8, #8652ed);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 23px;
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: #7654e9;
+    font-weight: 700;
+}
+
+.form-errors {
+    color: #d93636;
+    font-size: 13px;
+    margin-top: 10px;
+}
+</style>
+
+<section class="auth-container">
+
+    <div class="auth-box">
+
+        <h2>Welcome Back!</h2>
+
+        <p class="auth-subtitle">
+            Login to continue your JobConnect journey.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="form-errors">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                Invalid username or password.
+            </div>
+        {% endif %}
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <label>Username</label>
+            {{ form.username }}
+
+            <label>Password</label>
+            {{ form.password }}
+
+            <button type="submit">
+                Login
+            </button>
+
+            <input type="hidden" name="next" value="{{ next }}">
+
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account?
+            <a href="/accounts/register/">Register Now</a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

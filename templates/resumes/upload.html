@@ -1,0 +1,878 @@
+{% extends "base.html" %}
+
+{% block title %}My Resume | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.resume-page {
+    max-width: 1100px;
+    margin: 40px auto 65px;
+    padding: 20px;
+    color: #263653;
+}
+
+/* HERO */
+.resume-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 42px;
+    border-radius: 23px;
+    background: linear-gradient(120deg, #172554, #354bc0, #7561df);
+    color: white;
+    margin-bottom: 30px;
+    box-shadow: 0 15px 35px rgba(49, 65, 150, .16);
+}
+
+.resume-hero::before,
+.resume-hero::after {
+    content: "";
+    position: absolute;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.resume-hero::before {
+    width: 230px;
+    height: 230px;
+    right: -65px;
+    top: -125px;
+}
+
+.resume-hero::after {
+    width: 110px;
+    height: 110px;
+    right: 180px;
+    bottom: -110px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 15px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.16);
+    color: #e0e7ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 17px;
+}
+
+.resume-hero h1 {
+    color: white;
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0 0 12px;
+}
+
+.resume-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* MAIN LAYOUT */
+.resume-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 23px;
+    align-items: start;
+}
+
+.resume-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 19px;
+    padding: 29px;
+    box-shadow: 0 6px 22px rgba(30,50,100,.045);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 9px;
+}
+
+.heading-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 23px;
+}
+
+.card-heading h2 {
+    color: #263b7e;
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.card-description {
+    color: #8792a6;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 25px;
+}
+
+/* UPLOAD AREA */
+.upload-zone {
+    display: block;
+    position: relative;
+    border: 2px dashed #b9c5ef;
+    background: #f8f9ff;
+    border-radius: 16px;
+    padding: 38px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.upload-zone:hover,
+.upload-zone.drag-over {
+    border-color: #5368d9;
+    background: #f0f3ff;
+    transform: translateY(-2px);
+}
+
+.upload-icon {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 17px;
+    background: #e8edff;
+    border-radius: 22px;
+    color: #4358c8;
+    font-size: 31px;
+}
+
+.upload-zone h3 {
+    color: #34446e;
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 9px;
+}
+
+.upload-zone p {
+    color: #8994a8;
+    font-size: 12px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.browse-text {
+    color: #4358c8;
+    font-weight: 800;
+}
+
+#id_resume_file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* FILE INFORMATION */
+.file-info {
+    display: none;
+    align-items: center;
+    gap: 13px;
+    background: #f1f5ff;
+    border: 1px solid #dce5ff;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 17px;
+}
+
+.file-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #feecec;
+    color: #dc4444;
+    border-radius: 11px;
+    font-size: 19px;
+}
+
+.file-details {
+    min-width: 0;
+    flex: 1;
+}
+
+.file-details strong {
+    display: block;
+    color: #34446e;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.file-details span {
+    color: #8994a8;
+    font-size: 11px;
+    display: block;
+    margin-top: 5px;
+}
+
+.remove-file {
+    border: none;
+    background: transparent;
+    color: #dc4444;
+    cursor: pointer;
+    font-size: 19px;
+    padding: 5px;
+}
+
+/* RULES */
+.upload-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 19px;
+}
+
+.rule-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #f7f8fc;
+    border: 1px solid #edf0f6;
+    padding: 9px 12px;
+    border-radius: 9px;
+    color: #69768e;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.rule-item span {
+    color: #16a34a;
+    font-weight: 800;
+}
+
+/* ERRORS */
+.form-errors {
+    color: #c62828;
+    background: #fff1f1;
+    border: 1px solid #ffdada;
+    border-radius: 10px;
+    padding: 12px 15px;
+    margin-top: 15px;
+    font-size: 12px;
+}
+
+.form-errors ul {
+    margin: 5px 0 0 17px;
+    padding: 0;
+}
+
+/* BUTTONS */
+.upload-btn {
+    width: 100%;
+    border: none;
+    border-radius: 11px;
+    padding: 15px;
+    margin-top: 24px;
+    background: linear-gradient(110deg, #344ac4, #725ce0);
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 7px 17px rgba(68,82,195,.19);
+    transition: .25s;
+}
+
+.upload-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 11px 23px rgba(68,82,195,.26);
+}
+
+.upload-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* CURRENT RESUME */
+.current-resume {
+    background: linear-gradient(145deg, #f0fdf7, #f7fffb);
+    border: 1px solid #cceedd;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.current-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.current-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 13px;
+    font-size: 20px;
+}
+
+.current-top h3 {
+    color: #166534;
+    font-size: 15px;
+    margin: 0 0 5px;
+}
+
+.current-top p {
+    color: #72937e;
+    font-size: 11px;
+    margin: 0;
+}
+
+.resume-detail {
+    background: white;
+    border: 1px solid #e2f1e7;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.resume-detail span {
+    display: block;
+    color: #8994a8;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.resume-detail strong {
+    color: #34446e;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.view-resume-btn {
+    display: block;
+    text-align: center;
+    padding: 12px;
+    border-radius: 9px;
+    background: #15803d;
+    color: white !important;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.view-resume-btn:hover {
+    background: #11632f;
+}
+
+/* EMPTY RESUME */
+.empty-resume {
+    text-align: center;
+    padding: 27px 17px;
+    background: #f8f9fc;
+    border: 1px dashed #d7ddea;
+    border-radius: 15px;
+}
+
+.empty-resume-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.empty-resume h3 {
+    color: #34446e;
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+.empty-resume p {
+    color: #8994a8;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* TIPS */
+.tips-card {
+    background: #f6f7ff;
+    border: 1px solid #e5e8ff;
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.tips-card h3 {
+    color: #3446a0;
+    font-size: 14px;
+    margin: 0 0 13px;
+}
+
+.tips-card ul {
+    padding-left: 18px;
+    margin: 0;
+}
+
+.tips-card li {
+    color: #74809a;
+    font-size: 12px;
+    line-height: 1.9;
+    margin-bottom: 5px;
+}
+
+/* BACK BUTTON */
+.back-area {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 22px;
+    background: white;
+    color: #354b91 !important;
+    border: 1px solid #dce3f4;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.back-btn:hover {
+    background: #eef2ff;
+    transform: translateY(-2px);
+}
+
+/* RESPONSIVE */
+@media(max-width: 800px) {
+    .resume-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 550px) {
+    .resume-page {
+        padding: 12px;
+        margin-top: 20px;
+    }
+
+    .resume-hero {
+        padding: 28px 22px;
+    }
+
+    .resume-hero h1 {
+        font-size: 25px;
+    }
+
+    .resume-card {
+        padding: 20px;
+    }
+
+    .upload-zone {
+        padding: 30px 14px;
+    }
+
+    .upload-rules {
+        gap: 8px;
+    }
+}
+</style>
+
+
+<div class="resume-page">
+
+    <!-- HERO -->
+    <section class="resume-hero">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                JOBCONNECT · CAREER PROFILE
+            </span>
+
+            <h1>My Resume</h1>
+
+            <p>
+                Your resume is the first step towards your dream career.
+                Upload your latest resume and let JobConnect help you
+                showcase your skills and professional experience.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <div class="resume-layout">
+
+        <!-- UPLOAD SECTION -->
+        <section class="resume-card">
+
+            <div class="card-heading">
+
+                <div class="heading-icon">📄</div>
+
+                <h2>Upload Your Resume</h2>
+
+            </div>
+
+            <p class="card-description">
+                Upload your professional resume in PDF format.
+                You can replace your existing resume whenever you need.
+            </p>
+
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  id="resumeUploadForm">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <label for="id_resume_file" class="upload-zone" id="uploadZone">
+
+                    <div class="upload-icon">☁️</div>
+
+                    <h3>Drag and drop your resume here</h3>
+
+                    <p>
+                        or <span class="browse-text">browse files</span>
+                        from your device
+                    </p>
+
+                    <p style="margin-top:10px;">
+                        PDF format only · Maximum 5 MB
+                    </p>
+
+                </label>
+
+                {{ form.resume_file }}
+
+                {% if form.resume_file.errors %}
+                    <div class="form-errors">
+                        {% for error in form.resume_file.errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+
+                <!-- SELECTED FILE -->
+                <div class="file-info" id="fileInfo">
+
+                    <div class="file-icon">PDF</div>
+
+                    <div class="file-details">
+                        <strong id="fileName">Resume.pdf</strong>
+                        <span id="fileSize">0 KB</span>
+                    </div>
+
+                    <button type="button"
+                            class="remove-file"
+                            id="removeFile"
+                            aria-label="Remove selected file">
+                        ✕
+                    </button>
+
+                </div>
+
+
+                <div class="upload-rules">
+
+                    <div class="rule-item">
+                        <span>✓</span> PDF Only
+                    </div>
+
+                    <div class="rule-item">
+                        <span>✓</span> Maximum 5 MB
+                    </div>
+
+                    <div class="rule-item">
+                        <span>✓</span> Secure Upload
+                    </div>
+
+                </div>
+
+
+                <button type="submit"
+                        class="upload-btn"
+                        id="uploadButton">
+
+                    ↑ &nbsp; Upload Resume
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- RESUME STATUS -->
+        <aside>
+
+            <section class="resume-card">
+
+                <div class="card-heading">
+
+                    <div class="heading-icon">📁</div>
+
+                    <h2>Resume Status</h2>
+
+                </div>
+
+                <p class="card-description">
+                    Check your currently uploaded resume.
+                </p>
+
+
+                {% if resume.resume_file %}
+
+                    <div class="current-resume">
+
+                        <div class="current-top">
+
+                            <div class="current-icon">✓</div>
+
+                            <div>
+                                <h3>Resume Uploaded</h3>
+                                <p>Your resume is available.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="resume-detail">
+
+                            <span>Resume File</span>
+
+                            <strong>
+                                {{ resume.resume_file.name|cut:"resumes/" }}
+                            </strong>
+
+                        </div>
+
+                        <div class="resume-detail">
+
+                            <span>Last Updated</span>
+
+                            <strong>
+                                {{ resume.updated_at|date:"d M Y, h:i A" }}
+                            </strong>
+
+                        </div>
+
+                        <a href="{{ resume.resume_file.url }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="view-resume-btn">
+
+                            View Uploaded Resume →
+
+                        </a>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-resume">
+
+                        <div class="empty-resume-icon">📂</div>
+
+                        <h3>No Resume Uploaded Yet</h3>
+
+                        <p>
+                            Your resume hasn't been uploaded yet.
+                            Upload your PDF resume to get started.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- TIPS -->
+            <section class="tips-card">
+
+                <h3>💡 Resume Tips</h3>
+
+                <ul>
+
+                    <li>Keep your resume updated.</li>
+
+                    <li>Include your technical skills.</li>
+
+                    <li>Add academic and personal projects.</li>
+
+                    <li>Highlight internship experience.</li>
+
+                    <li>Use a clear and professional format.</li>
+
+                </ul>
+
+            </section>
+
+        </aside>
+
+    </div>
+
+
+    <!-- BACK BUTTON -->
+    <div class="back-area">
+
+        <a href="{% url 'candidates:dashboard' %}"
+           class="back-btn">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fileInput = document.getElementById("id_resume_file");
+    const uploadZone = document.getElementById("uploadZone");
+    const fileInfo = document.getElementById("fileInfo");
+    const fileName = document.getElementById("fileName");
+    const fileSize = document.getElementById("fileSize");
+    const removeFile = document.getElementById("removeFile");
+    const uploadForm = document.getElementById("resumeUploadForm");
+
+    const maxSize = 5 * 1024 * 1024;
+
+    function showFile(file) {
+
+        if (!file) {
+            return;
+        }
+
+        const extension = file.name.split(".").pop().toLowerCase();
+
+        if (extension !== "pdf") {
+            alert("Please select a PDF file only.");
+            fileInput.value = "";
+            fileInfo.style.display = "none";
+            return;
+        }
+
+        if (file.size > maxSize) {
+            alert("File size must not exceed 5 MB.");
+            fileInput.value = "";
+            fileInfo.style.display = "none";
+            return;
+        }
+
+        fileName.textContent = file.name;
+
+        fileSize.textContent =
+            (file.size / (1024 * 1024)).toFixed(2) + " MB";
+
+        fileInfo.style.display = "flex";
+    }
+
+    fileInput.addEventListener("change", function () {
+
+        if (this.files.length > 0) {
+            showFile(this.files[0]);
+        }
+
+    });
+
+    removeFile.addEventListener("click", function () {
+
+        fileInput.value = "";
+        fileInfo.style.display = "none";
+
+    });
+
+    uploadZone.addEventListener("dragover", function (event) {
+
+        event.preventDefault();
+        uploadZone.classList.add("drag-over");
+
+    });
+
+    uploadZone.addEventListener("dragleave", function () {
+
+        uploadZone.classList.remove("drag-over");
+
+    });
+
+    uploadZone.addEventListener("drop", function (event) {
+
+        event.preventDefault();
+        uploadZone.classList.remove("drag-over");
+
+        const files = event.dataTransfer.files;
+
+        if (files.length > 0) {
+
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(files[0]);
+
+            fileInput.files = dataTransfer.files;
+
+            showFile(files[0]);
+
+        }
+
+    });
+
+    uploadForm.addEventListener("submit", function (event) {
+
+        if (!fileInput.files.length) {
+            event.preventDefault();
+            alert("Please select a PDF resume before uploading.");
+            return;
+        }
+
+        const file = fileInput.files[0];
+
+        if (
+            !file.name.toLowerCase().endsWith(".pdf") ||
+            file.size > maxSize
+        ) {
+            event.preventDefault();
+            alert("Please select a valid PDF file below 5 MB.");
+            return;
+        }
+
+        document.getElementById("uploadButton").disabled = true;
+        document.getElementById("uploadButton").textContent = "Uploading...";
+
+    });
+
+});
+</script>
+
+{% endblock %}

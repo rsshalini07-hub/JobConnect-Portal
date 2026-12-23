@@ -1,0 +1,694 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+    .profile-page {
+        min-height: 80vh;
+        padding: 45px 20px 75px;
+        background:
+            radial-gradient(circle at 5% 5%, rgba(99, 102, 241, 0.08), transparent 28%),
+            radial-gradient(circle at 95% 35%, rgba(14, 165, 233, 0.07), transparent 25%),
+            #f5f7ff;
+    }
+
+    .profile-wrapper {
+        max-width: 1050px;
+        margin: auto;
+    }
+
+    .profile-hero {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+        padding: 38px;
+        margin-bottom: 25px;
+        border-radius: 22px;
+        color: white;
+        background: linear-gradient(125deg, #172554, #3155d9 60%, #7045c7);
+        box-shadow: 0 14px 35px rgba(37, 59, 128, 0.18);
+    }
+
+    .profile-hero::after {
+        content: "";
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        right: -65px;
+        top: -105px;
+        border: 35px solid rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 650px;
+    }
+
+    .hero-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 30px;
+        background: rgba(255,255,255,0.12);
+        color: #e0e7ff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+    }
+
+    .profile-hero h1 {
+        color: white;
+        font-size: 34px;
+        font-weight: 800;
+        margin: 0 0 10px;
+    }
+
+    .profile-hero p {
+        color: #e0e7ff;
+        font-size: 14px;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .hero-decoration {
+        position: relative;
+        z-index: 1;
+        width: 105px;
+        height: 105px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255,255,255,0.25);
+        border-radius: 25px;
+        background: rgba(255,255,255,0.12);
+        color: white;
+        font-size: 42px;
+        transform: rotate(5deg);
+    }
+
+    .profile-overview {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        border: 1px solid #e8ecf7;
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 7px 24px rgba(30, 41, 59, 0.05);
+    }
+
+    .overview-main {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        min-width: 0;
+    }
+
+    .profile-avatar,
+    .profile-avatar-placeholder {
+        width: 88px;
+        height: 88px;
+        flex-shrink: 0;
+        border: 4px solid #eef2ff;
+        border-radius: 22px;
+        object-fit: cover;
+        box-shadow: 0 5px 15px rgba(49, 85, 217, 0.12);
+    }
+
+    .profile-avatar-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #dbeafe, #ede9fe);
+        color: #6546c7;
+        font-size: 34px;
+    }
+
+    .overview-details {
+        min-width: 0;
+    }
+
+    .overview-details h2 {
+        color: #1e2f69;
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0 0 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .overview-details p {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .overview-details p i {
+        color: #3155d9;
+        margin-right: 5px;
+    }
+
+    .account-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 13px;
+        border-radius: 30px;
+        background: #ecfdf5;
+        color: #047857;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .account-badge i {
+        font-size: 11px;
+    }
+
+    .profile-section {
+        padding: 29px;
+        margin-bottom: 22px;
+        border: 1px solid #e8ecf7;
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 7px 24px rgba(30, 41, 59, 0.045);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding-bottom: 20px;
+        margin-bottom: 23px;
+        border-bottom: 1px solid #edf0f7;
+    }
+
+    .section-number {
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+        color: #4338ca;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .section-heading h3 {
+        color: #253b80;
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .section-heading p {
+        color: #94a3b8;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .profile-field {
+        min-width: 0;
+    }
+
+    .profile-field label {
+        display: block;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .profile-field input:not([type="checkbox"]):not([type="radio"]),
+    .profile-field select,
+    .profile-field textarea {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        padding: 12px 14px;
+        border: 1px solid #dbe2ef;
+        border-radius: 10px;
+        background: #f9faff;
+        color: #334155;
+        font-family: inherit;
+        font-size: 14px;
+        box-sizing: border-box;
+        outline: none;
+        transition: 0.2s ease;
+    }
+
+    .profile-field textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .profile-field input:focus,
+    .profile-field select:focus,
+    .profile-field textarea:focus {
+        border-color: #6478e8;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(49, 85, 217, 0.09);
+    }
+
+    .profile-field input[type="file"] {
+        padding: 9px;
+        background: #f8faff;
+    }
+
+    .profile-field input[type="checkbox"],
+    .profile-field input[type="radio"] {
+        accent-color: #3155d9;
+    }
+
+    .profile-field small {
+        display: block;
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 7px;
+        line-height: 1.5;
+    }
+
+    .profile-field .helptext {
+        display: block;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 7px;
+        line-height: 1.5;
+    }
+
+    .profile-field ul.errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 6px 0;
+        color: #dc2626;
+        font-size: 12px;
+    }
+
+    .profile-field .errorlist li {
+        margin-bottom: 4px;
+    }
+
+    .profile-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .profile-actions-section {
+        padding: 25px 29px;
+        border: 1px solid #e8ecf7;
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 7px 24px rgba(30, 41, 59, 0.045);
+    }
+
+    .profile-actions {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        flex-wrap: wrap;
+    }
+
+    .save-profile-btn,
+    .back-profile-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 46px;
+        padding: 12px 23px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .save-profile-btn {
+        border: none;
+        background: linear-gradient(120deg, #3155d9, #7045c7);
+        color: white;
+    }
+
+    .save-profile-btn:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 17px rgba(49, 85, 217, 0.22);
+    }
+
+    .back-profile-btn {
+        border: 1px solid #d8deeb;
+        background: #f8faff;
+        color: #475569;
+    }
+
+    .back-profile-btn:hover {
+        border-color: #a5b4fc;
+        background: #eef2ff;
+        color: #3155d9;
+    }
+
+    .profile-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 15px 17px;
+        margin-top: 20px;
+        border: 1px solid #dbeafe;
+        border-radius: 11px;
+        background: #f0f6ff;
+        color: #526581;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .profile-note i {
+        margin-top: 2px;
+        color: #3155d9;
+    }
+
+    .profile-form .nonfield-errors {
+        padding: 15px 18px;
+        margin-bottom: 20px;
+        border: 1px solid #fecaca;
+        border-radius: 11px;
+        background: #fff1f2;
+        color: #b91c1c;
+        font-size: 13px;
+    }
+
+    @media (max-width: 650px) {
+        .profile-page {
+            padding: 28px 14px 45px;
+        }
+
+        .profile-hero {
+            padding: 27px 23px;
+        }
+
+        .profile-hero h1 {
+            font-size: 26px;
+        }
+
+        .hero-decoration {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            font-size: 27px;
+        }
+
+        .profile-overview {
+            padding: 20px;
+        }
+
+        .profile-avatar,
+        .profile-avatar-placeholder {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+        }
+
+        .overview-details h2 {
+            font-size: 18px;
+        }
+
+        .profile-section,
+        .profile-actions-section {
+            padding: 21px;
+        }
+
+        .profile-grid {
+            grid-template-columns: 1fr;
+            gap: 17px;
+        }
+
+        .profile-field.full-width {
+            grid-column: auto;
+        }
+
+        .profile-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .save-profile-btn,
+        .back-profile-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+
+    @media (max-width: 390px) {
+        .hero-decoration {
+            display: none;
+        }
+
+        .overview-main {
+            align-items: flex-start;
+        }
+
+        .account-badge {
+            font-size: 11px;
+        }
+    }
+</style>
+
+<section class="profile-page">
+
+    <div class="profile-wrapper">
+
+        <!-- Page Header -->
+        <div class="profile-hero">
+
+            <div class="hero-content">
+
+                <span class="hero-label">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    ACCOUNT MANAGEMENT
+                </span>
+
+                <h1>My Profile</h1>
+
+                <p>
+                    Your professional identity starts here.
+                    Keep your account information accurate and up to date.
+                </p>
+
+            </div>
+
+            <div class="hero-decoration">
+                <i class="fa-solid fa-user-gear"></i>
+            </div>
+
+        </div>
+
+        <!-- Profile Overview -->
+        <div class="profile-overview">
+
+            <div class="overview-main">
+
+                {% if profile.profile_image %}
+
+                    <img
+                        src="{{ profile.profile_image.url }}"
+                        class="profile-avatar"
+                        alt="Profile Picture"
+                    >
+
+                {% else %}
+
+                    <div class="profile-avatar-placeholder">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                {% endif %}
+
+                <div class="overview-details">
+
+                    <h2>
+                        {{ user.first_name|default:user.username }}
+                    </h2>
+
+                    <p>
+                        <i class="fa-regular fa-envelope"></i>
+                        {{ user.email|default:"Email not provided" }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="account-badge">
+                <i class="fa-solid fa-circle-check"></i>
+                Account Active
+            </span>
+
+        </div>
+
+        <!-- Profile Form -->
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="profile-form">
+
+            {% csrf_token %}
+
+            {% if user_form.non_field_errors %}
+                <div class="nonfield-errors">
+                    {{ user_form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% if profile_form.non_field_errors %}
+                <div class="nonfield-errors">
+                    {{ profile_form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Personal Information -->
+            <div class="profile-section">
+
+                <div class="section-heading">
+
+                    <div class="section-number">01</div>
+
+                    <div>
+                        <h3>Personal Information</h3>
+                        <p>Update your basic account details.</p>
+                    </div>
+
+                </div>
+
+                <div class="profile-grid">
+
+                    {% for field in user_form %}
+
+                        <div class="profile-field">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <span class="helptext">
+                                    {{ field.help_text }}
+                                </span>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <small>{{ error }}</small>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- Additional Information -->
+            <div class="profile-section">
+
+                <div class="section-heading">
+
+                    <div class="section-number">02</div>
+
+                    <div>
+                        <h3>Additional Information</h3>
+                        <p>Manage your contact details and profile picture.</p>
+                    </div>
+
+                </div>
+
+                <div class="profile-grid">
+
+                    {% for field in profile_form %}
+
+                        <div class="profile-field
+                            {% if field.name == 'profile_image' %}full-width{% endif %}">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <span class="helptext">
+                                    {{ field.help_text }}
+                                </span>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <small>{{ error }}</small>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- Form Actions -->
+            <div class="profile-actions-section">
+
+                <div class="profile-actions">
+
+                    <button type="submit" class="save-profile-btn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save Profile Changes
+                    </button>
+
+                    <a href="{% url 'candidates:dashboard' %}"
+                       class="back-profile-btn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Back to Dashboard
+                    </a>
+
+                </div>
+
+                <div class="profile-note">
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    <span>
+                        Keep your information updated so recruiters
+                        can view your latest professional details.
+                    </span>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

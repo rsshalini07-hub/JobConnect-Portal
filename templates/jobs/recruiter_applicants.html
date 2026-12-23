@@ -1,0 +1,638 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Applicants | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.applicants-page {
+    max-width: 1150px;
+    margin: 40px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+.applicants-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg,#172554,#3730a3,#6d28d9);
+    color: white;
+    padding: 35px;
+    border-radius: 20px;
+    margin-bottom: 27px;
+    box-shadow: 0 12px 30px rgba(49,46,129,.15);
+}
+.applicants-hero::after {
+    content: "";
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: -65px;
+    top: -85px;
+}
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+.hero-label {
+    display: inline-block;
+    background: rgba(255,255,255,.14);
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+.applicants-hero h1 {
+    color: white;
+    font-size: 29px;
+    margin: 0 0 10px;
+}
+.applicants-hero p {
+    color: #e0e7ff;
+    font-size: 13px;
+    margin: 0;
+}
+.job-overview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    padding: 15px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 12px;
+    max-width: 550px;
+}
+.job-overview-icon {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.18);
+    border-radius: 12px;
+}
+.job-overview h3 {
+    color: white;
+    font-size: 17px;
+    margin: 0 0 5px;
+}
+.job-overview span {
+    color: #e0e7ff;
+    font-size: 12px;
+}
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 17px;
+    margin-bottom: 30px;
+}
+.summary-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: 0 5px 18px rgba(15,23,42,.04);
+}
+.summary-card span {
+    color: #7b879c;
+    font-size: 12px;
+    font-weight: 650;
+}
+.summary-card h2 {
+    color: #253b80;
+    font-size: 28px;
+    margin: 9px 0 0;
+}
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 30px 0 18px;
+}
+.section-heading h2 {
+    color: #253b80;
+    font-size: 21px;
+    margin: 0;
+}
+.section-heading span {
+    color: #64748b;
+    font-size: 12px;
+}
+.applicant-card {
+    background: white;
+    border: 1px solid #e8ecf5;
+    border-radius: 17px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px rgba(15,23,42,.04);
+    transition: .2s;
+}
+.applicant-card:hover {
+    border-color: #c7d2fe;
+    box-shadow: 0 10px 25px rgba(15,23,42,.07);
+}
+.applicant-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-bottom: 19px;
+    border-bottom: 1px solid #edf0f5;
+}
+.candidate-identity {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+.candidate-avatar {
+    width: 53px;
+    height: 53px;
+    min-width: 53px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#dbeafe,#ede9fe);
+    color: #4338ca;
+    font-size: 20px;
+    font-weight: 800;
+    border-radius: 15px;
+}
+.candidate-identity h3 {
+    color: #1e2f67;
+    font-size: 17px;
+    margin: 0 0 6px;
+}
+.candidate-identity p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+}
+.status-applied { background:#eff6ff; color:#1d4ed8; }
+.status-review { background:#fff7ed; color:#c2410c; }
+.status-shortlisted { background:#f3e8ff; color:#7e22ce; }
+.status-selected { background:#dcfce7; color:#15803d; }
+.status-rejected { background:#fee2e2; color:#b91c1c; }
+
+.applicant-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+    gap: 15px;
+    padding: 20px 0;
+}
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #64748b;
+    font-size: 12px;
+    min-width: 0;
+}
+.meta-item i {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5ff;
+    color: #4338ca;
+    border-radius: 9px;
+}
+.meta-item strong {
+    display: block;
+    color: #334155;
+    font-size: 12px;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+.resume-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 18px;
+}
+.resume-panel strong,
+.resume-panel span {
+    display: block;
+    overflow-wrap: anywhere;
+}
+.resume-panel strong {
+    color: #166534;
+    font-size: 13px;
+}
+.resume-panel span {
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 5px;
+}
+.resume-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    background: #047857;
+    color: white !important;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+.resume-view-btn:hover {
+    background: #065f46;
+}
+.no-resume {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+.cover-letter {
+    background: #f8faff;
+    border: 1px solid #e5eaf5;
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 18px;
+}
+.cover-letter h4,
+.status-section h4 {
+    color: #253b80;
+    font-size: 13px;
+    margin: 0 0 12px;
+}
+.cover-letter-content {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+.cover-letter-content p:last-child {
+    margin-bottom: 0;
+}
+.status-section {
+    background: #f8faff;
+    border: 1px solid #e5eaf5;
+    border-radius: 12px;
+    padding: 18px;
+}
+.status-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.status-form select {
+    flex: 1;
+    min-width: 190px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: white;
+    color: #334155;
+    font-size: 13px;
+}
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+.update-btn { background:#253b80; color:white; }
+.update-btn:hover { background:#4338ca; }
+.applicant-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+.schedule-btn {
+    background:#ecfdf5;
+    color:#047857;
+    border-color:#a7f3d0;
+}
+.schedule-btn:hover { background:#059669; color:white; }
+.offer-btn {
+    background:#f3e8ff;
+    color:#7e22ce;
+    border-color:#e9d5ff;
+}
+.offer-btn:hover { background:#7c3aed; color:white; }
+.view-offer-btn {
+    background:#ecfeff;
+    color:#0e7490;
+    border-color:#a5f3fc;
+}
+.view-offer-btn:hover { background:#0e7490; color:white; }
+.empty-state {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 55px 20px;
+    text-align: center;
+}
+.empty-state i {
+    color: #94a3b8;
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+.empty-state h3 {
+    color: #253b80;
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+.empty-state p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+@media(max-width:600px) {
+    .applicants-page { margin:25px auto; padding:15px; }
+    .applicants-hero { padding:25px 20px; }
+    .applicants-hero h1 { font-size:25px; }
+    .summary-grid { grid-template-columns:1fr; }
+    .applicant-card { padding:18px; }
+    .applicant-top { flex-direction:column; }
+    .status-form { flex-direction:column; }
+    .status-form select,
+    .status-form button { width:100%; box-sizing:border-box; }
+    .applicant-actions { flex-direction:column; }
+    .applicant-actions .action-btn,
+    .resume-view-btn { width:100%; box-sizing:border-box; }
+}
+</style>
+
+<div class="applicants-page">
+
+    <section class="applicants-hero">
+        <div class="hero-content">
+            <span class="hero-label">
+                <i class="fa-solid fa-users"></i>
+                RECRUITMENT MANAGEMENT
+            </span>
+
+            <h1>Job Applicants</h1>
+
+            <p>
+                Review candidate profiles, access resumes and
+                manage recruitment decisions.
+            </p>
+
+            <div class="job-overview">
+                <div class="job-overview-icon">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+                <div>
+                    <h3>{{ job.title }}</h3>
+                    <span>
+                        {{ job.company_name }}
+                        &nbsp; · &nbsp;
+                        {{ job.location }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <span>Total Applicants</span>
+            <h2>{{ applications|length }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <span>Position</span>
+            <h2 style="font-size:20px;">
+                {{ job.title|truncatechars:22 }}
+            </h2>
+        </div>
+    </div>
+
+    <div class="section-heading">
+        <h2>
+            <i class="fa-solid fa-address-card"></i>
+            Candidate Applications
+        </h2>
+
+        <span>
+            {{ applications|length }} application{{ applications|length|pluralize }}
+        </span>
+    </div>
+
+    {% for application in applications %}
+
+        <article class="applicant-card">
+
+            <div class="applicant-top">
+                <div class="candidate-identity">
+                    <div class="candidate-avatar">
+                        {{ application.candidate.first_name|default:application.candidate.username|first|upper }}
+                    </div>
+
+                    <div>
+                        <h3>
+                            {{ application.candidate.get_full_name|default:application.candidate.username }}
+                        </h3>
+                        <p>
+                            <i class="fa-regular fa-envelope"></i>
+                            {{ application.candidate.email|default:"Email not provided" }}
+                        </p>
+                    </div>
+                </div>
+
+                <div>
+                    {% if application.status == "Applied" %}
+                        <span class="status-badge status-applied">Applied</span>
+                    {% elif application.status == "Under Review" %}
+                        <span class="status-badge status-review">Under Review</span>
+                    {% elif application.status == "Shortlisted" %}
+                        <span class="status-badge status-shortlisted">Shortlisted</span>
+                    {% elif application.status == "Selected" %}
+                        <span class="status-badge status-selected">Selected</span>
+                    {% elif application.status == "Rejected" %}
+                        <span class="status-badge status-rejected">Rejected</span>
+                    {% else %}
+                        <span class="status-badge status-applied">
+                            {{ application.status }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="applicant-meta">
+                <div class="meta-item">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <div>
+                        Applied On
+                        <strong>
+                            {{ application.applied_at|date:"d M Y, h:i A" }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <i class="fa-solid fa-building"></i>
+                    <div>
+                        Company
+                        <strong>{{ job.company_name }}</strong>
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <div>
+                        Position
+                        <strong>{{ job.title }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            {% if application.candidate.resume.resume_file %}
+                <div class="resume-panel">
+                    <div>
+                        <strong>
+                            <i class="fa-solid fa-file-pdf"></i>
+                            Candidate Resume
+                        </strong>
+
+                        <span>
+                            {{ application.candidate.resume.resume_file.name }}
+                        </span>
+
+                        <span>
+                            Updated:
+                            {{ application.candidate.resume.updated_at|date:"d M Y" }}
+                        </span>
+                    </div>
+
+                    <a href="{% url 'jobs:application_resume' application.id %}"
+                       class="resume-view-btn"
+                       target="_blank"
+                       rel="noopener">
+                        <i class="fa-solid fa-eye"></i>
+                        View / Download Resume
+                    </a>
+                </div>
+            {% else %}
+                <div class="no-resume">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Resume is currently unavailable for this candidate.
+                </div>
+            {% endif %}
+
+            <div class="cover-letter">
+                <h4>
+                    <i class="fa-solid fa-file-lines"></i>
+                    Candidate Cover Letter
+                </h4>
+
+                <div class="cover-letter-content">
+                    {% if application.cover_letter %}
+                        {{ application.cover_letter|linebreaks }}
+                    {% else %}
+                        <p>The candidate has not provided a cover letter.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="status-section">
+                <h4>
+                    <i class="fa-solid fa-sliders"></i>
+                    Manage Application Status
+                </h4>
+
+                <form method="POST"
+                      action="{% url 'jobs:update_application_status' application.id %}"
+                      class="status-form">
+
+                    {% csrf_token %}
+
+                    <select name="status" required>
+                        {% for value, label in statuses %}
+                            <option value="{{ value }}"
+                                {% if application.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit" class="action-btn update-btn">
+                        <i class="fa-solid fa-rotate"></i>
+                        Update Status
+                    </button>
+                </form>
+            </div>
+
+            <div class="applicant-actions">
+                <a href="{% url 'interviews:schedule_interview' application.id %}"
+                   class="action-btn schedule-btn">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    Schedule Interview
+                </a>
+
+                {% if application.status == "Selected" %}
+                    {% if application.job_offer %}
+                        <a href="{% url 'offers:detail' application.job_offer.id %}"
+                           class="action-btn view-offer-btn">
+                            <i class="fa-solid fa-file-circle-check"></i>
+                            View Job Offer
+                        </a>
+                    {% else %}
+                        <a href="{% url 'offers:create_offer' application.id %}"
+                           class="action-btn offer-btn">
+                            <i class="fa-solid fa-file-signature"></i>
+                            Create Job Offer
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+        </article>
+
+    {% empty %}
+        <div class="empty-state">
+            <i class="fa-solid fa-user-group"></i>
+            <h3>No Applicants Yet</h3>
+            <p>
+                New candidate applications will appear here.
+            </p>
+        </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

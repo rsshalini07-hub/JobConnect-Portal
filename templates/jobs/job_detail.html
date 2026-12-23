@@ -1,0 +1,595 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+    .job-detail-page {
+        min-height: 80vh;
+        padding: 45px 20px 70px;
+        background: #f5f7ff;
+    }
+
+    .job-detail-container {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    /* Job Header */
+    .job-detail-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 42px;
+        margin-bottom: 25px;
+        border-radius: 22px;
+        color: #fff;
+        background: linear-gradient(125deg, #172554, #3155d9 60%, #7045c7);
+        box-shadow: 0 12px 30px rgba(37, 59, 128, .15);
+    }
+
+    .job-detail-hero::after {
+        content: "";
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        right: -65px;
+        top: -100px;
+        border: 35px solid rgba(255,255,255,.08);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .job-detail-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 30px;
+        background: rgba(255,255,255,.13);
+        color: #e0e7ff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .job-detail-hero h1 {
+        position: relative;
+        z-index: 1;
+        margin: 0 0 10px;
+        color: #fff;
+        font-size: 35px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .job-company-name {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 18px;
+        color: #e0e7ff;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .job-posted-date {
+        position: relative;
+        z-index: 1;
+        margin: 0;
+        color: #dbeafe;
+        font-size: 13px;
+    }
+
+    /* Job Information */
+    .job-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 25px;
+    }
+
+    .job-info-item {
+        min-width: 0;
+        padding: 21px;
+        border: 1px solid #e8ecf7;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 5px 18px rgba(30,41,59,.04);
+        transition: .25s ease;
+    }
+
+    .job-info-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(37,59,128,.09);
+    }
+
+    .job-info-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin-bottom: 13px;
+        border-radius: 11px;
+        background: #eef2ff;
+        color: #3155d9;
+        font-size: 16px;
+    }
+
+    .job-info-item span {
+        display: block;
+        margin-bottom: 7px;
+        color: #94a3b8;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .job-info-item strong {
+        display: block;
+        color: #253b80;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    /* Main Content */
+    .job-detail-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 23px;
+        align-items: start;
+    }
+
+    .job-content-card,
+    .job-action-card {
+        min-width: 0;
+        padding: 28px;
+        border: 1px solid #e8ecf7;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 20px rgba(30,41,59,.045);
+    }
+
+    .job-content-section {
+        margin-bottom: 28px;
+    }
+
+    .job-content-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .job-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 17px;
+        color: #253b80;
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .job-section-heading i {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        background: #eef2ff;
+        color: #3155d9;
+        font-size: 15px;
+    }
+
+    .job-description-text {
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.9;
+        overflow-wrap: anywhere;
+    }
+
+    .job-description-text p {
+        margin-bottom: 12px;
+    }
+
+    .job-skills-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .job-skill-tag {
+        display: inline-block;
+        padding: 9px 15px;
+        border: 1px solid #dbe4ff;
+        border-radius: 30px;
+        background: #eef2ff;
+        color: #3155d9;
+        font-size: 13px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .job-divider {
+        height: 1px;
+        margin: 25px 0;
+        border: 0;
+        background: #edf0f7;
+    }
+
+    /* Action Card */
+    .job-action-card {
+        position: sticky;
+        top: 20px;
+    }
+
+    .job-action-card h3 {
+        margin-bottom: 10px;
+        color: #253b80;
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .job-action-card > p {
+        margin-bottom: 22px;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .job-action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px 16px;
+        margin-bottom: 12px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(120deg, #3155d9, #7045c7);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .job-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 17px rgba(49,85,217,.2);
+        color: #fff;
+    }
+
+    .job-save-btn {
+        border: 1px solid #dbe4ff;
+        background: #eef2ff;
+        color: #3155d9;
+    }
+
+    .job-save-btn:hover {
+        background: #e0e7ff;
+        color: #253b80;
+    }
+
+    .job-applied-status {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 15px;
+        margin-bottom: 14px;
+        border: 1px solid #bbf7d0;
+        border-left: 4px solid #16a34a;
+        border-radius: 11px;
+        background: #ecfdf5;
+        color: #166534;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.7;
+    }
+
+    .job-applied-status i {
+        margin-top: 2px;
+        font-size: 18px;
+    }
+
+    .job-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 15px;
+        color: #3155d9;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .job-back-link:hover {
+        gap: 14px;
+        color: #7045c7;
+    }
+
+    @media (max-width: 850px) {
+        .job-detail-content {
+            grid-template-columns: 1fr;
+        }
+
+        .job-action-card {
+            position: static;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .job-detail-page {
+            padding: 28px 14px 45px;
+        }
+
+        .job-detail-hero {
+            padding: 30px 23px;
+        }
+
+        .job-detail-hero h1 {
+            font-size: 27px;
+        }
+
+        .job-info-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px;
+        }
+
+        .job-info-item {
+            padding: 16px;
+        }
+
+        .job-content-card,
+        .job-action-card {
+            padding: 21px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .job-info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="job-detail-page">
+    <div class="job-detail-container">
+
+        <!-- Job Header -->
+        <div class="job-detail-hero">
+
+            <span class="job-detail-label">
+                <i class="fa-solid fa-briefcase"></i>
+                CAREER OPPORTUNITY
+            </span>
+
+            <h1>{{ job.title }}</h1>
+
+            <p class="job-company-name">
+                <i class="fa-solid fa-building"></i>
+                {{ job.company_name }}
+            </p>
+
+            <p class="job-posted-date">
+                <i class="fa-regular fa-calendar"></i>
+                Posted on {{ job.created_at|date:"d M Y" }}
+            </p>
+
+        </div>
+
+        <!-- Job Information -->
+        <div class="job-info-grid">
+
+            <div class="job-info-item">
+                <div class="job-info-icon">
+                    <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <span>Location</span>
+                <strong>{{ job.location }}</strong>
+            </div>
+
+            <div class="job-info-item">
+                <div class="job-info-icon">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <span>Employment Type</span>
+                <strong>{{ job.job_type }}</strong>
+            </div>
+
+            <div class="job-info-item">
+                <div class="job-info-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <span>Experience</span>
+                <strong>{{ job.experience }}</strong>
+            </div>
+
+            <div class="job-info-item">
+                <div class="job-info-icon">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <span>Category</span>
+                <strong>{{ job.category }}</strong>
+            </div>
+
+            <div class="job-info-item">
+                <div class="job-info-icon">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+                <span>Salary</span>
+                <strong>{{ job.salary|default:"Not disclosed" }}</strong>
+            </div>
+
+            <div class="job-info-item">
+                <div class="job-info-icon">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <span>Posted Date</span>
+                <strong>{{ job.created_at|date:"d M Y" }}</strong>
+            </div>
+
+        </div>
+
+        <!-- Main Content -->
+        <div class="job-detail-content">
+
+            <div class="job-content-card">
+
+                <!-- Description -->
+                <div class="job-content-section">
+
+                    <h2 class="job-section-heading">
+                        <i class="fa-solid fa-file-lines"></i>
+                        Job Description
+                    </h2>
+
+                    <div class="job-description-text">
+                        {{ job.description|linebreaks }}
+                    </div>
+
+                </div>
+
+                <hr class="job-divider">
+
+                <!-- Requirements -->
+                <div class="job-content-section">
+
+                    <h2 class="job-section-heading">
+                        <i class="fa-solid fa-list-check"></i>
+                        Requirements
+                    </h2>
+
+                    <div class="job-description-text">
+                        {% if job.requirements %}
+                            {{ job.requirements|linebreaks }}
+                        {% else %}
+                            <p>Requirements have not been specified.</p>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <hr class="job-divider">
+
+                <!-- Skills -->
+                <div class="job-content-section">
+
+                    <h2 class="job-section-heading">
+                        <i class="fa-solid fa-code"></i>
+                        Required Skills
+                    </h2>
+
+                    <div class="job-skills-list">
+
+                        {% if job.skills_required %}
+                            <span class="job-skill-tag">
+                                {{ job.skills_required }}
+                            </span>
+                        {% else %}
+                            <span class="job-description-text">
+                                Skills have not been specified.
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Job Actions -->
+            <aside class="job-action-card">
+
+                <h3>Interested in this role?</h3>
+
+                <p>
+                    Take the next step in your career.
+                    Explore this opportunity and connect with the recruiter.
+                </p>
+
+                {% if user.is_authenticated %}
+
+                    {% if user == job.recruiter or user.is_staff %}
+
+                        <a href="{% url 'jobs:edit_job' job.id %}"
+                           class="job-action-btn">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            Edit Job
+                        </a>
+
+                        <a href="{% url 'jobs:recruiter_applicants' job.id %}"
+                           class="job-action-btn job-save-btn">
+                            <i class="fa-solid fa-users"></i>
+                            View Applicants
+                        </a>
+
+                    {% elif has_applied %}
+
+                        <div class="job-applied-status">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>You have already applied for this job.</span>
+                        </div>
+
+                    {% else %}
+
+                        <a href="{% url 'jobs:apply_job' job.id %}"
+                           class="job-action-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Apply Now
+                        </a>
+
+                    {% endif %}
+
+                    {% if user != job.recruiter %}
+                        <form method="POST"
+                              action="{% if is_saved %}{% url 'jobs:unsave_job' job.id %}{% else %}{% url 'jobs:save_job' job.id %}{% endif %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="job-action-btn job-save-btn">
+
+                                {% if is_saved %}
+                                    <i class="fa-solid fa-bookmark"></i>
+                                    Unsave Job
+                                {% else %}
+                                    <i class="fa-regular fa-bookmark"></i>
+                                    Save Job
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+                    {% endif %}
+
+                {% else %}
+
+                    <a href="{% url 'accounts:login' %}"
+                       class="job-action-btn">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Login to Apply
+                    </a>
+
+                {% endif %}
+
+                <a href="{% url 'jobs:job_list' %}"
+                   class="job-back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Jobs
+                </a>
+
+            </aside>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,579 @@
+{% extends "base.html" %}
+
+{% block title %}My Notifications | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+    .notification-page {
+        min-height: 75vh;
+        padding: 45px 20px 65px;
+        background: #f5f7ff;
+    }
+
+    .notification-container {
+        max-width: 950px;
+        margin: 0 auto;
+    }
+
+    /* Header */
+    .notification-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding: 32px;
+        margin-bottom: 25px;
+        border-radius: 18px;
+        background: linear-gradient(125deg, #172554, #3155d9, #7045c7);
+        box-shadow: 0 10px 28px rgba(37,59,128,.13);
+    }
+
+    .notification-header h1 {
+        color: #fff;
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0 0 9px;
+    }
+
+    .notification-header p {
+        color: #e0e7ff;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .notification-header form {
+        margin: 0;
+    }
+
+    .mark-all-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 18px;
+        border: 1px solid rgba(255,255,255,.3);
+        border-radius: 9px;
+        background: rgba(255,255,255,.14);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .mark-all-btn:hover {
+        background: rgba(255,255,255,.25);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    /* Notification Summary */
+    .notification-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 19px 23px;
+        margin-bottom: 25px;
+        border: 1px solid #e8ecf7;
+        border-radius: 13px;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(30,41,59,.04);
+    }
+
+    .notification-summary strong {
+        color: #253b80;
+        font-size: 15px;
+    }
+
+    .notification-summary span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 30px;
+        background: #fff1f2;
+        color: #be123c;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .notification-summary span i {
+        font-size: 8px;
+    }
+
+    /* Section Heading */
+    .notification-section-title {
+        color: #253b80;
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0 0 18px;
+    }
+
+    /* Notification Card */
+    .notification-card {
+        position: relative;
+        padding: 24px;
+        margin-bottom: 16px;
+        border: 1px solid #e8ecf7;
+        border-left: 5px solid #cbd5e1;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 17px rgba(30,41,59,.045);
+        transition: .25s ease;
+        overflow-wrap: anywhere;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 9px 24px rgba(37,59,128,.08);
+    }
+
+    .notification-card.unread {
+        border-left-color: #6546c7;
+        background: #fbfaff;
+    }
+
+    .notification-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 13px;
+    }
+
+    .notification-title-group {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .notification-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 17px;
+    }
+
+    .notification-title-content {
+        min-width: 0;
+    }
+
+    .notification-card h3 {
+        color: #253b80;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.5;
+        margin: 0 0 7px;
+    }
+
+    .notification-card .notification-message {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0 0 16px;
+    }
+
+    .new-badge,
+    .read-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .new-badge {
+        background: #f3e8ff;
+        color: #7e22ce;
+    }
+
+    .read-badge {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    /* Type and Date */
+    .notification-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 13px;
+        margin-bottom: 17px;
+        border-top: 1px solid #edf0f7;
+    }
+
+    .notification-type {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 11px;
+        border-radius: 7px;
+        background: #eef2ff;
+        color: #4338ca;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .notification-time {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    /* Actions */
+    .notification-actions {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .notification-actions form {
+        margin: 0;
+    }
+
+    .notification-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 9px 14px;
+        border: none;
+        border-radius: 8px;
+        background: #3155d9;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .notification-btn:hover {
+        background: #253b80;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .read-btn {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #bbf7d0;
+    }
+
+    .read-btn:hover {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .delete-btn {
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
+    }
+
+    .delete-btn:hover {
+        background: #ffe4e6;
+        color: #9f1239;
+    }
+
+    /* Empty State */
+    .empty-notification {
+        padding: 60px 25px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 17px;
+        background: #fff;
+        text-align: center;
+        box-shadow: 0 4px 18px rgba(0,0,0,.04);
+    }
+
+    .empty-notification-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 75px;
+        height: 75px;
+        margin: 0 auto 20px;
+        border-radius: 22px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 29px;
+    }
+
+    .empty-notification h3 {
+        color: #253b80;
+        font-size: 21px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .empty-notification p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    @media(max-width: 600px) {
+        .notification-page {
+            padding: 28px 14px 45px;
+        }
+
+        .notification-header {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 25px 21px;
+        }
+
+        .notification-header h1 {
+            font-size: 25px;
+        }
+
+        .mark-all-btn {
+            width: 100%;
+        }
+
+        .notification-card {
+            padding: 19px;
+        }
+
+        .notification-top {
+            flex-direction: column;
+        }
+
+        .notification-meta {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .notification-actions {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .notification-actions form,
+        .notification-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<section class="notification-page">
+
+    <div class="notification-container">
+
+        <!-- Header -->
+        <div class="notification-header">
+
+            <div>
+                <h1>
+                    <i class="fa-solid fa-bell"></i>
+                    My Notifications
+                </h1>
+
+                <p>
+                    Stay updated with your applications, interviews and job opportunities.
+                </p>
+            </div>
+
+            {% if unread_count > 0 %}
+
+                <form method="POST"
+                      action="{% url 'notifications:mark_all_as_read' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="mark-all-btn">
+                        <i class="fa-solid fa-check-double"></i>
+                        Mark All as Read
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Summary -->
+        <div class="notification-summary">
+
+            <strong>
+                <i class="fa-solid fa-inbox"></i>
+                Notification Centre
+            </strong>
+
+            <span>
+                <i class="fa-solid fa-circle"></i>
+                {{ unread_count }} Unread
+            </span>
+
+        </div>
+
+        <h2 class="notification-section-title">
+            Recent Notifications
+        </h2>
+
+        <!-- Notification List -->
+        {% for notification in notifications %}
+
+            <div class="notification-card {% if not notification.is_read %}unread{% endif %}">
+
+                <div class="notification-top">
+
+                    <div class="notification-title-group">
+
+                        <div class="notification-icon">
+
+                            {% if notification.notification_type == "application" %}
+                                <i class="fa-solid fa-file-circle-check"></i>
+
+                            {% elif notification.notification_type == "job" %}
+                                <i class="fa-solid fa-briefcase"></i>
+
+                            {% elif notification.notification_type == "interview" %}
+                                <i class="fa-solid fa-calendar-check"></i>
+
+                            {% elif notification.notification_type == "assessment" %}
+                                <i class="fa-solid fa-clipboard-list"></i>
+
+                            {% elif notification.notification_type == "offer" %}
+                                <i class="fa-solid fa-envelope-open-text"></i>
+
+                            {% else %}
+                                <i class="fa-solid fa-bell"></i>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="notification-title-content">
+
+                            <h3>{{ notification.title }}</h3>
+
+                            <span class="notification-type">
+                                {{ notification.get_notification_type_display }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {% if not notification.is_read %}
+
+                        <span class="new-badge">
+                            <i class="fa-solid fa-circle"></i>
+                            New
+                        </span>
+
+                    {% else %}
+
+                        <span class="read-badge">
+                            <i class="fa-solid fa-check"></i>
+                            Read
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <p class="notification-message">
+                    {{ notification.message }}
+                </p>
+
+                <div class="notification-meta">
+
+                    <span class="notification-time">
+                        <i class="fa-regular fa-clock"></i>
+                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                    </span>
+
+                </div>
+
+                <div class="notification-actions">
+
+                    {% if notification.link %}
+
+                        <a href="{{ notification.link }}"
+                           class="notification-btn">
+
+                            <i class="fa-solid fa-eye"></i>
+                            View Details
+
+                        </a>
+
+                    {% endif %}
+
+                    {% if not notification.is_read %}
+
+                        <form method="POST"
+                              action="{% url 'notifications:mark_as_read' notification.id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="notification-btn read-btn">
+                                <i class="fa-solid fa-check"></i>
+                                Mark as Read
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{% url 'notifications:delete' notification.id %}"
+                          onsubmit="return confirm('Are you sure you want to delete this notification?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="notification-btn delete-btn">
+                            <i class="fa-solid fa-trash-can"></i>
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-notification">
+
+                <div class="empty-notification-icon">
+                    <i class="fa-regular fa-bell-slash"></i>
+                </div>
+
+                <h3>No Notifications Yet</h3>
+
+                <p>
+                    You're all caught up! New updates about your applications,
+                    interviews and job opportunities will appear here.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

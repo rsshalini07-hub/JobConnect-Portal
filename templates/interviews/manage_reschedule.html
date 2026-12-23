@@ -1,0 +1,542 @@
+{% extends "base.html" %}
+
+{% block title %}Review Reschedule Request | JobConnect{% endblock %}
+
+{% block content %}
+
+<style>
+.reschedule-review {
+    max-width: 1100px;
+    margin: 35px auto 60px;
+    padding: 20px;
+    color: #263653;
+}
+
+.review-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #172b69, #3155d9, #7863df);
+    color: white;
+    margin-bottom: 27px;
+    box-shadow: 0 12px 30px rgba(41,60,145,.13);
+}
+
+.review-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -65px;
+    top: -110px;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 15px;
+    background: rgba(255,255,255,.16);
+    border-radius: 25px;
+    color: #e5eaff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.review-hero h1 {
+    color: white;
+    font-size: 29px;
+    margin: 0 0 12px;
+}
+
+.review-hero p {
+    color: #e0e7ff;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 650px;
+}
+
+.review-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.review-card {
+    background: white;
+    border: 1px solid #e7ebf4;
+    border-radius: 17px;
+    padding: 27px;
+    box-shadow: 0 5px 20px rgba(30,50,100,.045);
+    min-width: 0;
+}
+
+.section-title {
+    color: #263b7e;
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.section-subtitle {
+    color: #8994a8;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0 0 23px;
+}
+
+.candidate-avatar {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: linear-gradient(135deg,#e9edff,#e9e3ff);
+    color: #4c4cc7;
+    font-size: 23px;
+    margin-bottom: 15px;
+}
+
+.job-title {
+    color: #293f87;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.company-name {
+    color: #8490a5;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.info-item {
+    padding: 15px;
+    background: #f7f8fc;
+    border: 1px solid #edf0f6;
+    border-radius: 11px;
+    margin-bottom: 12px;
+}
+
+.info-item span {
+    display: block;
+    color: #8994a8;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.info-item strong {
+    color: #34446e;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.status-pending {
+    background: #fff4df;
+    color: #b7791f;
+}
+
+.status-approved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.reason-box {
+    background: #f7f8fc;
+    border: 1px solid #e9edf5;
+    border-radius: 12px;
+    padding: 18px;
+    color: #53617c;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.reason-box strong {
+    display: block;
+    color: #34446e;
+    margin-bottom: 9px;
+}
+
+.response-group {
+    margin-top: 22px;
+}
+
+.response-group label {
+    display: block;
+    color: #34446e;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.response-group textarea {
+    width: 100%;
+    min-height: 115px;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #dfe5f0;
+    border-radius: 10px;
+    background: #f9faff;
+    color: #34446e;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    resize: vertical;
+    transition: .2s;
+}
+
+.response-group textarea:focus {
+    border-color: #6579ed;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(101,121,237,.12);
+}
+
+.notice-box {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 11px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.notice-box p {
+    color: #536582;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.approve-btn {
+    background: linear-gradient(110deg,#15803d,#22a35a);
+    color: white;
+    box-shadow: 0 5px 14px rgba(21,128,61,.15);
+}
+
+.reject-btn {
+    background: linear-gradient(110deg,#dc2626,#ef5555);
+    color: white;
+    box-shadow: 0 5px 14px rgba(220,38,38,.13);
+}
+
+.back-area {
+    text-align: center;
+    margin-top: 27px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 22px;
+    background: #f1f3f9;
+    color: #53617c !important;
+    border: 1px solid #e2e7f0;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.back-btn:hover {
+    background: #e8ecf7;
+    transform: translateY(-2px);
+}
+
+.processed-notice {
+    padding: 17px;
+    border-radius: 11px;
+    background: #f7f8fc;
+    border: 1px solid #e8ecf5;
+    color: #596780;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+@media(max-width: 750px) {
+    .reschedule-review {
+        padding: 13px;
+    }
+
+    .review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .review-hero {
+        padding: 28px 22px;
+    }
+
+    .review-hero h1 {
+        font-size: 24px;
+    }
+
+    .review-card {
+        padding: 20px;
+    }
+}
+
+@media(max-width: 480px) {
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="reschedule-review">
+
+    <!-- HERO -->
+    <section class="review-hero">
+
+        <span class="hero-label">
+            JOBCONNECT · RECRUITMENT INTELLIGENCE
+        </span>
+
+        <h1>Review Reschedule Request</h1>
+
+        <p>
+            Review the candidate's preferred interview schedule,
+            evaluate the reason and approve or reject the request.
+        </p>
+
+    </section>
+
+    <div class="review-grid">
+
+        <!-- INTERVIEW INFORMATION -->
+        <section class="review-card">
+
+            <h2 class="section-title">Interview Information</h2>
+
+            <p class="section-subtitle">
+                Details of the interview associated with this request.
+            </p>
+
+            <div class="candidate-avatar">👤</div>
+
+            <h3 class="job-title">
+                {{ reschedule.interview.application.job.title }}
+            </h3>
+
+            <p class="company-name">
+                {{ reschedule.interview.application.job.company_name }}
+            </p>
+
+            <div class="info-item">
+                <span>Candidate Name</span>
+                <strong>
+                    {{ reschedule.candidate.get_full_name|default:reschedule.candidate.username }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <span>Candidate Email</span>
+                <strong>{{ reschedule.candidate.email|default:"Not available" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Interview Round</span>
+                <strong>{{ reschedule.interview.get_interview_round_display }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Current Interview Date</span>
+                <strong>
+                    {{ reschedule.interview.scheduled_at|date:"d M Y, h:i A" }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <span>Requested Interview Date</span>
+                <strong>
+                    {{ reschedule.requested_at|date:"d M Y, h:i A" }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <span>Interview Mode</span>
+                <strong>{{ reschedule.interview.get_mode_display }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Request Submitted</span>
+                <strong>{{ reschedule.created_at|date:"d M Y, h:i A" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Request Status</span>
+
+                {% if reschedule.status == "Pending" %}
+                    <span class="status-badge status-pending">Pending Review</span>
+                {% elif reschedule.status == "Approved" %}
+                    <span class="status-badge status-approved">Approved</span>
+                {% else %}
+                    <span class="status-badge status-rejected">Rejected</span>
+                {% endif %}
+            </div>
+
+        </section>
+
+        <!-- REQUEST REVIEW -->
+        <section class="review-card">
+
+            <h2 class="section-title">Candidate's Request</h2>
+
+            <p class="section-subtitle">
+                Review the reason provided by the candidate.
+            </p>
+
+            <div class="reason-box">
+
+                <strong>Reschedule Reason</strong>
+
+                {{ reschedule.reason|linebreaksbr }}
+
+            </div>
+
+            {% if reschedule.status == "Pending" %}
+
+                <div class="notice-box" style="margin-top:22px;">
+                    <span>ℹ️</span>
+                    <p>
+                        Approving this request will update the interview
+                        schedule immediately. Rejecting it will keep the
+                        original interview schedule unchanged.
+                    </p>
+                </div>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <div class="response-group">
+
+                        <label for="recruiter_response">
+                            Recruiter Response
+                        </label>
+
+                        <textarea
+                            id="recruiter_response"
+                            name="recruiter_response"
+                            placeholder="Enter your response to the candidate (optional)..."
+                        >{{ reschedule.recruiter_response }}</textarea>
+
+                    </div>
+
+                    <div class="action-buttons">
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="approve"
+                            class="action-btn approve-btn"
+                            onclick="return confirm('Are you sure you want to approve this reschedule request? The interview schedule will be updated.');"
+                        >
+                            ✓ Approve Request
+                        </button>
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="reject"
+                            class="action-btn reject-btn"
+                            onclick="return confirm('Are you sure you want to reject this reschedule request?');"
+                        >
+                            ✕ Reject Request
+                        </button>
+
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <div class="processed-notice" style="margin-top:22px;">
+
+                    <strong>Request Already Processed</strong>
+
+                    <p style="margin:9px 0 0;">
+                        This reschedule request has already been
+                        {{ reschedule.status|lower }}.
+                    </p>
+
+                </div>
+
+                {% if reschedule.recruiter_response %}
+
+                    <div class="reason-box" style="margin-top:18px;">
+                        <strong>Recruiter Response</strong>
+                        {{ reschedule.recruiter_response|linebreaksbr }}
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+    <div class="back-area">
+
+        <a
+            href="{% url 'interviews:recruiter_interviews' %}"
+            class="back-btn"
+        >
+            ← Back to Interview Management
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
