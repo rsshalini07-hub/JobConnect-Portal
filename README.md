@@ -84,7 +84,7 @@ JobConnect is a modern AI-powered job recruitment platform built to simplify and
 
 ### 1. Clone Repository
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/rsshalini07-hub/JobConnect-Portal.git
 ```
 ### 2. Navigate to Project
 ```bash
